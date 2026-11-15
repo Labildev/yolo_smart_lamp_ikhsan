@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark scroll-smooth">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,15 @@
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
   
+  <!-- Immediate Theme Check Script (Prevents FOUC) -->
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,9 +56,14 @@
   </script>
 
   <style>
-    /* Custom Glow & Ambient Gradients */
+    /* Custom Background Grid Pattern */
     .bg-grid-pattern {
       background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
       background-image: 
         linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
@@ -68,91 +82,127 @@
       width: 80px;
       height: 80px;
       border-radius: 9999px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 2px solid rgba(56, 189, 248, 0.4);
+      background: rgba(14, 165, 233, 0.1);
+      border: 2px solid rgba(14, 165, 233, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 16px;
+      color: #0284c7;
+      transition: all 0.3s ease;
+    }
+
+    .dark .team-avatar {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.4);
       color: #38bdf8;
       box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
-      transition: all 0.3s ease;
     }
 
     .team-card:hover .team-avatar {
       transform: scale(1.08);
+      border-color: #0284c7;
+      box-shadow: 0 0 28px rgba(14, 165, 233, 0.35);
+    }
+
+    .dark .team-card:hover .team-avatar {
       border-color: #38bdf8;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
       background: rgba(56, 189, 248, 0.2);
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col relative overflow-x-hidden selection:bg-sky-500 selection:text-white">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col relative overflow-x-hidden selection:bg-sky-500 selection:text-white transition-colors duration-200">
 
   <!-- Ambient Backdrop Glows -->
-  <div class="fixed top-0 left-1/4 -translate-x-1/2 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-  <div class="fixed bottom-1/4 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="fixed top-0 left-1/4 -translate-x-1/2 w-96 h-96 bg-sky-500/10 dark:bg-sky-500/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
+  <div class="fixed bottom-1/4 right-10 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
   <!-- =========================================================================
-       HEADER & NAVIGATION (A11y Semantic Navbar)
+       HEADER & NAVIGATION (A11y Semantic Navbar + Theme Toggle)
        ========================================================================= -->
-  <header class="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80 transition-all">
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800/80 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 sm:h-20">
         
         <!-- Logo Branding -->
-        <a href="/" class="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 rounded-lg py-1 px-2" aria-label="Beranda Smart Lamp YOLOv8">
+        <a href="/" class="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-slate-950 rounded-lg py-1 px-2" aria-label="Beranda Smart Lamp YOLOv8">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
             <i data-lucide="lightbulb" class="w-5 h-5 text-amber-300"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-lg sm:text-xl text-white tracking-tight">Smart<span class="text-sky-400">Lamp</span></span>
-              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 font-bold">YOLOv8</span>
+              <span class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">Smart<span class="text-sky-600 dark:text-sky-400">Lamp</span></span>
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-bold">YOLOv8</span>
             </div>
-            <div class="text-[11px] font-mono text-slate-400">ESP32-S3-CAM &bull; Edge IoT</div>
+            <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">ESP32-S3-CAM &bull; Edge IoT</div>
           </div>
         </a>
 
         <!-- Desktop Navigation Links -->
         <nav class="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Navigasi Utama">
-          <a href="#tentang" class="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Tentang</a>
-          <a href="#arsitektur" class="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Arsitektur IoT</a>
-          <a href="#hardware" class="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Perangkat Keras</a>
-          <a href="#matriks" class="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Matriks Bab V</a>
-          <a href="#peneliti" class="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Tim Peneliti</a>
+          <a href="#tentang" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Tentang</a>
+          <a href="#arsitektur" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Arsitektur IoT</a>
+          <a href="#hardware" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Perangkat Keras</a>
+          <a href="#matriks" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Matriks Bab V</a>
+          <a href="#peneliti" class="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">Tim Peneliti</a>
         </nav>
 
-        <!-- Right Side: Cloud Status Pill & CTA Button -->
+        <!-- Right Side: Theme Toggle, Cloud Status, & CTA -->
         <div class="hidden sm:flex items-center gap-3">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-mono text-slate-300" title="Status Peladen Cloud cPanel">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          
+          <!-- Theme Toggle Button (Light/Dark) -->
+          <button type="button" 
+                  id="themeToggleBtn"
+                  class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                  onclick="toggleTheme()" 
+                  title="Ganti Mode Terang / Gelap" 
+                  aria-label="Ganti Tema Tampilan">
+            <i data-lucide="sun" id="themeSunIcon" class="w-4 h-4 hidden dark:inline-block text-amber-400"></i>
+            <i data-lucide="moon" id="themeMoonIcon" class="w-4 h-4 inline-block dark:hidden text-sky-600"></i>
+          </button>
+
+          <!-- Cloud Status Pill -->
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300" title="Status Peladen Cloud cPanel">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
             <span>Cloud Online</span>
           </div>
 
-          <a href="/dashboard" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-md shadow-sky-500/25 hover:shadow-sky-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950" aria-label="Buka Dashboard Monitoring">
+          <!-- Buka Dashboard CTA -->
+          <a href="/dashboard" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-md shadow-sky-500/25 hover:shadow-sky-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:focus-visible:ring-offset-slate-950" aria-label="Buka Dashboard Monitoring">
             <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
             <span>Buka Dashboard</span>
           </a>
         </div>
 
         <!-- Mobile Menu Toggle Button -->
-        <button type="button" id="mobileMenuBtn" class="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" aria-label="Buka Menu Navigasi" aria-expanded="false" onclick="toggleMobileNav()">
-          <i data-lucide="menu" id="menuOpenIcon" class="w-6 h-6"></i>
-          <i data-lucide="x" id="menuCloseIcon" class="w-6 h-6 hidden"></i>
-        </button>
+        <div class="flex md:hidden items-center gap-2">
+          <button type="button" 
+                  class="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                  onclick="toggleTheme()" 
+                  aria-label="Ganti Tema">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:inline-block text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 inline-block dark:hidden text-sky-600"></i>
+          </button>
+          
+          <button type="button" id="mobileMenuBtn" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" aria-label="Buka Menu Navigasi" aria-expanded="false" onclick="toggleMobileNav()">
+            <i data-lucide="menu" id="menuOpenIcon" class="w-6 h-6"></i>
+            <i data-lucide="x" id="menuCloseIcon" class="w-6 h-6 hidden"></i>
+          </button>
+        </div>
+
       </div>
 
       <!-- Mobile Navigation Drawer -->
-      <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800/80 py-4 space-y-2">
-        <a href="#tentang" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900" onclick="toggleMobileNav()">Tentang</a>
-        <a href="#arsitektur" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900" onclick="toggleMobileNav()">Arsitektur IoT</a>
-        <a href="#hardware" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900" onclick="toggleMobileNav()">Perangkat Keras</a>
-        <a href="#matriks" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900" onclick="toggleMobileNav()">Matriks Bab V</a>
-        <a href="#peneliti" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-900" onclick="toggleMobileNav()">Tim Peneliti</a>
-        <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-          <div class="inline-flex items-center gap-2 text-xs font-mono text-emerald-400">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800/80 py-4 space-y-2">
+        <a href="#tentang" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900" onclick="toggleMobileNav()">Tentang</a>
+        <a href="#arsitektur" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900" onclick="toggleMobileNav()">Arsitektur IoT</a>
+        <a href="#hardware" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900" onclick="toggleMobileNav()">Perangkat Keras</a>
+        <a href="#matriks" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900" onclick="toggleMobileNav()">Matriks Bab V</a>
+        <a href="#peneliti" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900" onclick="toggleMobileNav()">Tim Peneliti</a>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
             <span>Cloud Aktif</span>
           </div>
           <a href="/dashboard" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 text-white font-semibold text-sm">
@@ -176,18 +226,18 @@
           <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
             
             <!-- Academic Pill Badge -->
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-medium tracking-wide">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-400 text-xs font-medium tracking-wide">
               <i data-lucide="graduation-cap" class="w-4 h-4"></i>
               <span>Skripsi Informatika &bull; Universitas Almuslim</span>
             </div>
 
             <!-- Main Headline -->
-            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
-              Sistem Kendali <span class="bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-400 bg-clip-text text-transparent">Lampu Pintar</span> Berbasis <span class="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">YOLOv8</span>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Sistem Kendali <span class="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 dark:from-sky-400 dark:via-blue-500 dark:to-indigo-400 bg-clip-text text-transparent">Lampu Pintar</span> Berbasis <span class="bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">YOLOv8</span>
             </h1>
 
             <!-- Subtitle -->
-            <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+            <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
               Deteksi cerdas keberadaan manusia dan kendaraan menggunakan mikrokontroler <strong>ESP32-S3-CAM</strong> &amp; <strong>Edge-to-Cloud Computing</strong>. Mengeliminasi pemicu palsu dari hewan peliharaan atau angin kencang secara akurat, hemat daya, dan teruji ilmiah.
             </p>
 
@@ -198,29 +248,29 @@
                 <span>Buka Dashboard Sistem</span>
               </a>
 
-              <a href="/dashboard#webcam-lab" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-800 hover:border-slate-700 font-semibold text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-                <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
+              <a href="/dashboard#webcam-lab" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 font-semibold text-sm transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+                <i data-lucide="camera" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
                 <span>Uji Kamera Laptop (Webcam)</span>
               </a>
 
-              <a href="/dashboard#test-lab" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-800 hover:border-slate-700 font-semibold text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-                <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400"></i>
+              <a href="/dashboard#test-lab" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 font-semibold text-sm transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-amber-500 dark:text-amber-400"></i>
                 <span>Coba Test Lab Mandiri</span>
               </a>
             </div>
 
             <!-- Bullet Spec Badges -->
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-6 pt-4 text-xs font-medium text-slate-400">
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-6 pt-4 text-xs font-medium text-slate-600 dark:text-slate-400">
               <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 dark:text-emerald-400"></i>
                 <span>ESP32-S3 Dual Core 240MHz</span>
               </div>
               <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 dark:text-emerald-400"></i>
                 <span>Cloud HTTPS Production Ready</span>
               </div>
               <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 dark:text-emerald-400"></i>
                 <span>Data Uji Bab V (CSV Persisten)</span>
               </div>
             </div>
@@ -228,22 +278,22 @@
 
           <!-- Hero Preview Card Column (4 UI States Ready & Zero CLS) -->
           <div class="lg:col-span-5">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl relative overflow-hidden glow-cyan">
+            <div class="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl dark:shadow-2xl relative overflow-hidden glow-cyan transition-colors duration-200">
               
               <!-- Card Header -->
-              <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
                 <div class="flex items-center gap-2">
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping"></span>
                     <span>LIVE MONITOR</span>
                   </span>
-                  <span class="text-xs font-mono text-slate-400" id="hero-clock">--:--:--</span>
+                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400" id="hero-clock">--:--:--</span>
                 </div>
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">VGA 640&times;480</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">VGA 640&times;480</span>
               </div>
 
               <!-- Fixed Aspect Ratio Frame (Zero CLS: aspect-video) -->
-              <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center group">
+              <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800 flex items-center justify-center group">
                 <img id="hero-preview-img" 
                      src="/static/latest_detection.jpg" 
                      alt="Deteksi Terakhir Citra Lampu Pintar" 
@@ -263,19 +313,19 @@
 
               <!-- Mini Telemetry Strip -->
               <div class="grid grid-cols-2 gap-3 mt-4 text-xs font-mono">
-                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-                  <div class="text-[11px] text-slate-400 mb-1">WAKTU INFERENSI</div>
-                  <div class="text-sky-400 font-bold text-sm" id="hero-latency">132.4 ms</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">WAKTU INFERENSI</div>
+                  <div class="text-sky-600 dark:text-sky-400 font-bold text-sm" id="hero-latency">132.4 ms</div>
                 </div>
-                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-center">
-                  <div class="text-[11px] text-slate-400 mb-1">STATUS SENSOR PIR</div>
-                  <div class="text-amber-400 font-bold text-sm">GPIO 21 (ACTIVE)</div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-center">
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">STATUS SENSOR PIR</div>
+                  <div class="text-amber-500 dark:text-amber-400 font-bold text-sm">GPIO 21 (ACTIVE)</div>
                 </div>
               </div>
 
               <!-- Link to Full Dashboard -->
               <div class="mt-4 text-center">
-                <a href="/dashboard" class="inline-flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 font-medium transition-colors">
+                <a href="/dashboard" class="inline-flex items-center gap-1.5 text-xs text-sky-600 dark:text-sky-400 hover:text-sky-500 font-medium transition-colors">
                   <span>Lihat Selengkapnya di Dashboard Real-Time</span>
                   <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                 </a>
@@ -290,13 +340,13 @@
     <!-- =========================================================================
          SECTION 1: LATAR BELAKANG & KOMPARASI
          ========================================================================= -->
-    <section id="tentang" class="py-16 sm:py-24 border-t border-slate-800/80 bg-slate-950">
+    <section id="tentang" class="py-16 sm:py-24 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 transition-colors duration-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span class="text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Latar Belakang &amp; Solusi Skripsi</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Mengapa Menggunakan Deep Learning YOLOv8?</h2>
-          <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+          <span class="text-sky-600 dark:text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Latar Belakang &amp; Solusi Skripsi</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Mengapa Menggunakan Deep Learning YOLOv8?</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
             Lampu otomatis jalan atau pekarangan konvensional hanya mengandalkan sensor PIR sederhana yang menyala liar setiap kali ada gerakan hewan liar, kucing, atau hembusan angin.
           </p>
         </div>
@@ -304,64 +354,64 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           
           <!-- Card Conventional (Negative) -->
-          <article class="p-6 sm:p-8 rounded-2xl bg-slate-900/60 border border-rose-500/20 hover:border-rose-500/40 transition-all glow-card">
-            <div class="flex items-center gap-3 mb-6 text-rose-400 font-bold text-lg sm:text-xl">
-              <div class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-400">
+          <article class="p-6 sm:p-8 rounded-2xl bg-rose-50/50 dark:bg-slate-900/60 border border-rose-200 dark:border-rose-500/20 hover:border-rose-300 dark:hover:border-rose-500/40 transition-all glow-card">
+            <div class="flex items-center gap-3 mb-6 text-rose-600 dark:text-rose-400 font-bold text-lg sm:text-xl">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400">
                 <i data-lucide="x-circle" class="w-6 h-6"></i>
               </div>
               <h3>Sistem Konvensional (PIR Murni)</h3>
             </div>
-            <ul class="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+            <ul class="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               <li class="flex items-start gap-3">
-                <i data-lucide="x" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="x" class="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"></i>
                 <span>Tidak mampu membedakan jenis objek (manusia vs kucing/hewan).</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="x" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="x" class="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"></i>
                 <span>Lampu menyala liar saat kucing melintas &rarr; pemborosan energi listrik.</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="x" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="x" class="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"></i>
                 <span>Sering dipicu oleh ranting pohon yang bergerak tertiup angin kencang.</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="x" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="x" class="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"></i>
                 <span>Tidak ada pencatatan data log atau visualisasi pemantauan jarak jauh.</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="x" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="x" class="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5"></i>
                 <span>Masa pakai lampu LED lekas aus akibat siklus nyala-padam berlebih.</span>
               </li>
             </ul>
           </article>
 
           <!-- Card Proposed (Positive) -->
-          <article class="p-6 sm:p-8 rounded-2xl bg-slate-900/60 border border-emerald-500/30 hover:border-emerald-500/50 transition-all glow-card">
-            <div class="flex items-center gap-3 mb-6 text-emerald-400 font-bold text-lg sm:text-xl">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+          <article class="p-6 sm:p-8 rounded-2xl bg-emerald-50/50 dark:bg-slate-900/60 border border-emerald-200 dark:border-emerald-500/30 hover:border-emerald-300 dark:hover:border-emerald-500/50 transition-all glow-card">
+            <div class="flex items-center gap-3 mb-6 text-emerald-600 dark:text-emerald-400 font-bold text-lg sm:text-xl">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <i data-lucide="check-circle-2" class="w-6 h-6"></i>
               </div>
               <h3>Sistem Cerdas Kami (PIR + YOLOv8)</h3>
             </div>
-            <ul class="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
+            <ul class="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               <li class="flex items-start gap-3">
-                <i data-lucide="check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
                 <span><strong>PIR sebagai Pemicu Awal:</strong> ESP32-S3 hemat daya karena kamera hanya aktif saat ada gerakan fisik.</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
                 <span><strong>Verifikasi Visual AI:</strong> Lampu HANYA menyala jika objek terbukti <strong>Manusia</strong> atau <strong>Kendaraan</strong>.</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
                 <span><strong>Abaikan Hewan:</strong> Kucing, anjing, atau lembu yang melintas dibiarkan padam (Relay OFF).</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
                 <span><strong>Auto-Extend Cerdas:</strong> Lampu memperpanjang waktu nyala jika manusia masih beraktivitas di area.</span>
               </li>
               <li class="flex items-start gap-3">
-                <i data-lucide="check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                <i data-lucide="check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"></i>
                 <span><strong>Pencatatan Persisten:</strong> Semua hasil tersimpan otomatis dalam berkas CSV acuan Bab V Skripsi.</span>
               </li>
             </ul>
@@ -374,13 +424,13 @@
     <!-- =========================================================================
          SECTION 2: ARSITEKTUR IOT & WORKFLOW
          ========================================================================= -->
-    <section id="arsitektur" class="py-16 sm:py-24 border-t border-slate-800/80 bg-slate-900/40">
+    <section id="arsitektur" class="py-16 sm:py-24 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-900/40 transition-colors duration-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span class="text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Alur Eksekusi Sistem</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Arsitektur Edge-to-Cloud IoT</h2>
-          <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+          <span class="text-sky-600 dark:text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Alur Eksekusi Sistem</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Arsitektur Edge-to-Cloud IoT</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
             Proses 6 langkah dari deteksi gerakan fisik hingga keputusan cerdas menyalakan beban lampu 12V 5W.
           </p>
         </div>
@@ -388,86 +438,86 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           <!-- Step 1 -->
-          <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all glow-card">
+          <article class="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-slate-300 dark:hover:border-slate-700 transition-all glow-card">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400">
+              <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 dark:text-amber-400">
                 <i data-lucide="user-check" class="w-6 h-6"></i>
               </div>
-              <span class="font-mono text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 font-bold">Langkah 01</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold">Langkah 01</span>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2">Deteksi Gerakan (PIR)</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Deteksi Gerakan (PIR)</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Sensor PIR HC-SR505 mendeteksi radiasi inframerah tubuh dan mengirimkan sinyal HIGH (3.3V) ke GPIO 21 ESP32-S3.
             </p>
           </article>
 
           <!-- Step 2 -->
-          <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all glow-card">
+          <article class="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-slate-300 dark:hover:border-slate-700 transition-all glow-card">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400">
+              <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400">
                 <i data-lucide="camera" class="w-6 h-6"></i>
               </div>
-              <span class="font-mono text-xs px-2.5 py-1 rounded bg-sky-500/10 text-sky-400 font-bold">Langkah 02</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold">Langkah 02</span>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2">Flash &amp; Tangkap Citra</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Flash &amp; Tangkap Citra</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Relay menyalakan lampu flash selama 500 ms untuk pencahayaan, lalu kamera OV2640 menangkap 1 frame foto VGA (640&times;480).
             </p>
           </article>
 
           <!-- Step 3 -->
-          <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all glow-card">
+          <article class="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-slate-300 dark:hover:border-slate-700 transition-all glow-card">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+              <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                 <i data-lucide="cloud-upload" class="w-6 h-6"></i>
               </div>
-              <span class="font-mono text-xs px-2.5 py-1 rounded bg-indigo-500/10 text-indigo-400 font-bold">Langkah 03</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold">Langkah 03</span>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2">Transmisi HTTPS POST</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              ESP32-S3 mengirimkan berkas biner JPEG ke peladen Flask (<code class="text-sky-400 font-mono text-xs">/api/detect</code>) melalui koneksi TLS/HTTPS aman.
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Transmisi HTTPS POST</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              ESP32-S3 mengirimkan berkas biner JPEG ke peladen Flask (<code class="text-sky-600 dark:text-sky-400 font-mono text-xs">/api/detect</code>) melalui koneksi TLS/HTTPS aman.
             </p>
           </article>
 
           <!-- Step 4 -->
-          <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all glow-card">
+          <article class="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-slate-300 dark:hover:border-slate-700 transition-all glow-card">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <i data-lucide="cpu" class="w-6 h-6"></i>
               </div>
-              <span class="font-mono text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 font-bold">Langkah 04</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">Langkah 04</span>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2">Inferensi AI YOLOv8</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Inferensi AI YOLOv8</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Peladen memproses citra menggunakan model YOLOv8n (ambang batas confidence &ge; 0.50, IoU 0.45) dalam waktu ~120 ms.
             </p>
           </article>
 
           <!-- Step 5 -->
-          <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all glow-card">
+          <article class="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-slate-300 dark:hover:border-slate-700 transition-all glow-card">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400">
+              <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400">
                 <i data-lucide="sliders" class="w-6 h-6"></i>
               </div>
-              <span class="font-mono text-xs px-2.5 py-1 rounded bg-sky-500/10 text-sky-400 font-bold">Langkah 05</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold">Langkah 05</span>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2">Matriks Keputusan Relay</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Matriks Keputusan Relay</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Jika Manusia/Kendaraan &rarr; Relay ON (Lampu menyala 10 detik). Jika Hewan/Kosong &rarr; Relay OFF (Lampu tetap padam).
             </p>
           </article>
 
           <!-- Step 6 -->
-          <article class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition-all glow-card">
+          <article class="p-6 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none hover:border-slate-300 dark:hover:border-slate-700 transition-all glow-card">
             <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400">
+              <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500 dark:text-amber-400">
                 <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
               </div>
-              <span class="font-mono text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 font-bold">Langkah 06</span>
+              <span class="font-mono text-xs px-2.5 py-1 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold">Langkah 06</span>
             </div>
-            <h3 class="text-lg font-bold text-white mb-2">Pencatatan CSV &amp; Web</h3>
-            <p class="text-sm text-slate-400 leading-relaxed">
-              Hasil dicatat secara persisten ke <code class="text-sky-400 font-mono text-xs">log_pengujian.csv</code> dan disinkronkan langsung ke Web Dashboard.
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Pencatatan CSV &amp; Web</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Hasil dicatat secara persisten ke <code class="text-sky-600 dark:text-sky-400 font-mono text-xs">log_pengujian.csv</code> dan disinkronkan langsung ke Web Dashboard.
             </p>
           </article>
 
@@ -478,13 +528,13 @@
     <!-- =========================================================================
          SECTION 3: SPESIFIKASI PERANGKAT KERAS (HARDWARE)
          ========================================================================= -->
-    <section id="hardware" class="py-16 sm:py-24 border-t border-slate-800/80 bg-slate-950">
+    <section id="hardware" class="py-16 sm:py-24 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 transition-colors duration-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span class="text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Komponen &amp; Pinout Fisik</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Spesifikasi Perangkat Keras</h2>
-          <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+          <span class="text-sky-600 dark:text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Komponen &amp; Pinout Fisik</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Spesifikasi Perangkat Keras</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
             Komponen yang dirakit pada prototipe fisik sesuai dokumen spesifikasi TRD Sub-bab 3.1.
           </p>
         </div>
@@ -492,40 +542,40 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           <!-- Spec List Left -->
-          <div class="lg:col-span-6 p-6 sm:p-8 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-4">
-              <i data-lucide="circuit-board" class="w-5 h-5 text-sky-400"></i>
+          <div class="lg:col-span-6 p-6 sm:p-8 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm dark:shadow-none">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-4">
+              <i data-lucide="circuit-board" class="w-5 h-5 text-sky-600 dark:text-sky-400"></i>
               <span>Mikrokontroler &amp; Sensor</span>
             </h3>
 
-            <div class="space-y-3 divide-y divide-slate-800/80 text-sm">
+            <div class="space-y-3 divide-y divide-slate-200 dark:divide-slate-800/80 text-sm">
               <div class="flex justify-between pt-2">
-                <span class="text-slate-400">Mikrokontroler Utama</span>
-                <span class="font-mono text-white font-semibold">ESP32-S3 N16R8 (Xtensa LX7 240MHz)</span>
+                <span class="text-slate-600 dark:text-slate-400">Mikrokontroler Utama</span>
+                <span class="font-mono text-slate-900 dark:text-white font-semibold">ESP32-S3 N16R8 (Xtensa LX7 240MHz)</span>
               </div>
               <div class="flex justify-between pt-3">
-                <span class="text-slate-400">Flash &amp; PSRAM</span>
-                <span class="font-mono text-sky-400 font-semibold">16 MB Flash + 8 MB PSRAM</span>
+                <span class="text-slate-600 dark:text-slate-400">Flash &amp; PSRAM</span>
+                <span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">16 MB Flash + 8 MB PSRAM</span>
               </div>
               <div class="flex justify-between pt-3">
-                <span class="text-slate-400">Modul Kamera</span>
-                <span class="font-mono text-white font-semibold">OV2640 2 Megapixels DVP</span>
+                <span class="text-slate-600 dark:text-slate-400">Modul Kamera</span>
+                <span class="font-mono text-slate-900 dark:text-white font-semibold">OV2640 2 Megapixels DVP</span>
               </div>
               <div class="flex justify-between pt-3">
-                <span class="text-slate-400">Sensor Gerak PIR</span>
-                <span class="font-mono text-amber-400 font-semibold">HC-SR501 / HC-SR505 (GPIO 21)</span>
+                <span class="text-slate-600 dark:text-slate-400">Sensor Gerak PIR</span>
+                <span class="font-mono text-amber-600 dark:text-amber-400 font-semibold">HC-SR501 / HC-SR505 (GPIO 21)</span>
               </div>
               <div class="flex justify-between pt-3">
-                <span class="text-slate-400">Aktuator Beban</span>
-                <span class="font-mono text-emerald-400 font-semibold">Relay 5V 1-Channel (GPIO 14)</span>
+                <span class="text-slate-600 dark:text-slate-400">Aktuator Beban</span>
+                <span class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Relay 5V 1-Channel (GPIO 14)</span>
               </div>
               <div class="flex justify-between pt-3">
-                <span class="text-slate-400">Beban Output</span>
-                <span class="font-mono text-white font-semibold">Lampu LED DC 12V 5 Watt</span>
+                <span class="text-slate-600 dark:text-slate-400">Beban Output</span>
+                <span class="font-mono text-slate-900 dark:text-white font-semibold">Lampu LED DC 12V 5 Watt</span>
               </div>
               <div class="flex justify-between pt-3">
-                <span class="text-slate-400">Regulator Tegangan</span>
-                <span class="font-mono text-slate-300 font-semibold">Buck Converter LM2596 (5.0V / 2.5A)</span>
+                <span class="text-slate-600 dark:text-slate-400">Regulator Tegangan</span>
+                <span class="font-mono text-slate-700 dark:text-slate-300 font-semibold">Buck Converter LM2596 (5.0V / 2.5A)</span>
               </div>
             </div>
           </div>
@@ -533,33 +583,33 @@
           <!-- Pinout & Technical Notes Right -->
           <div class="lg:col-span-6 space-y-4">
             
-            <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <div class="flex items-center gap-2 text-sky-400 font-bold mb-2 text-sm">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+              <div class="flex items-center gap-2 text-sky-600 dark:text-sky-400 font-bold mb-2 text-sm">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
                 <span>Pinout Bebas Konflik (Conflict-Free):</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                Pada ESP32-S3-CAM, pin GPIO 13 secara internal digunakan sebagai jalur Pixel Clock (PCLK) kamera OV2640. Oleh karena itu, pin sensor PIR dialokasikan ke <strong class="text-white">GPIO 21</strong> agar bebas bentrok transmisi data kamera 100%.
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Pada ESP32-S3-CAM, pin GPIO 13 secara internal digunakan sebagai jalur Pixel Clock (PCLK) kamera OV2640. Oleh karena itu, pin sensor PIR dialokasikan ke <strong class="text-slate-900 dark:text-white">GPIO 21</strong> agar bebas bentrok transmisi data kamera 100%.
               </p>
             </div>
 
-            <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <div class="flex items-center gap-2 text-amber-400 font-bold mb-2 text-sm">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+              <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold mb-2 text-sm">
                 <i data-lucide="timer" class="w-4 h-4"></i>
                 <span>Pewaktuan &amp; Fail-Safe Operasional:</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Sistem dilengkapi jeda stabilisasi flash (500 ms), durasi nyala dasar (10 detik), batas timeout koneksi HTTP (5 detik), dan waktu tenang (cooldown 3 detik) untuk mencegah pemicuan ulang beruntun.
               </p>
             </div>
 
-            <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <div class="flex items-center gap-2 text-emerald-400 font-bold mb-2 text-sm">
+            <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
+              <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold mb-2 text-sm">
                 <i data-lucide="cloud" class="w-4 h-4"></i>
                 <span>Hosting Cloud &amp; Domain Resmi:</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                Peladen backend berjalan pada Shared Hosting cPanel Rumahweb dengan Python 3.11 dan SSL HTTPS pada domain: <a href="https://ikhsan.mhsfikom.my.id" target="_blank" rel="noopener noreferrer" class="font-mono text-sky-400 hover:underline font-bold">https://ikhsan.mhsfikom.my.id</a>.
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Peladen backend berjalan pada Shared Hosting cPanel Rumahweb dengan Python 3.11 dan SSL HTTPS pada domain: <a href="https://ikhsan.mhsfikom.my.id" target="_blank" rel="noopener noreferrer" class="font-mono text-sky-600 dark:text-sky-400 hover:underline font-bold">https://ikhsan.mhsfikom.my.id</a>.
               </p>
             </div>
 
@@ -572,20 +622,20 @@
     <!-- =========================================================================
          SECTION 4: MATRIKS KEPUTUSAN BAB V SKRIPSI
          ========================================================================= -->
-    <section id="matriks" class="py-16 sm:py-24 border-t border-slate-800/80 bg-slate-900/30">
+    <section id="matriks" class="py-16 sm:py-24 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-900/30 transition-colors duration-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span class="text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Acuan Pengujian Ilmiah</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Matriks Keputusan Bab V Skripsi</h2>
-          <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+          <span class="text-sky-600 dark:text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Acuan Pengujian Ilmiah</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Matriks Keputusan Bab V Skripsi</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
             Delapan skenario uji validasi efektivitas sistem kendali lampu pintar.
           </p>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80 shadow-xl">
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-md dark:shadow-xl">
           <table class="w-full text-left text-sm">
-            <thead class="bg-slate-950/80 text-xs font-mono uppercase text-slate-400 border-b border-slate-800">
+            <thead class="bg-slate-100 dark:bg-slate-950/80 text-xs font-mono uppercase text-slate-700 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th scope="col" class="py-4 px-6">Kode</th>
                 <th scope="col" class="py-4 px-6">Skenario Pengujian</th>
@@ -594,62 +644,62 @@
                 <th scope="col" class="py-4 px-6">Tujuan Evaluasi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800/60 font-sans text-slate-300">
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-01</td>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800/60 font-sans text-slate-700 dark:text-slate-300">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-01</td>
                 <td class="py-3.5 px-6">Latar Belakang Kosong (Tanpa Objek)</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-xs">kosong</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-rose-500/10 text-rose-400 font-bold text-xs">RELAY OFF</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Menguji ketahanan terhadap false-positive saat ada hembusan angin.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs">kosong</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs">RELAY OFF</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Menguji ketahanan terhadap false-positive saat ada hembusan angin.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-02</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-02</td>
                 <td class="py-3.5 px-6">Manusia Melintas Jarak Dekat (1,5 meter)</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-xs">manusia</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 font-bold text-xs">RELAY ON</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Menguji kepekaan deteksi manusia dalam jangkauan utama.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold">manusia</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">RELAY ON</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Menguji kepekaan deteksi manusia dalam jangkauan utama.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-03</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-03</td>
                 <td class="py-3.5 px-6">Manusia Melintas Jarak Sedang (3,0 meter)</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-xs">manusia</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 font-bold text-xs">RELAY ON</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Menguji akurasi deteksi manusia pada jarak efektif trotoar.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold">manusia</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">RELAY ON</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Menguji akurasi deteksi manusia pada jarak efektif trotoar.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-04</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-04</td>
                 <td class="py-3.5 px-6">Manusia Melintas Jarak Jauh (5,0 meter)</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-xs">manusia</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 font-bold text-xs">RELAY ON</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Menguji batas resolusi visual kamera OV2640 VGA.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold">manusia</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">RELAY ON</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Menguji batas resolusi visual kamera OV2640 VGA.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-05</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-05</td>
                 <td class="py-3.5 px-6">Hewan Kucing Melintas</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono text-xs">hewan</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-rose-500/10 text-rose-400 font-bold text-xs">RELAY OFF</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Validasi kemampuan eliminasi false-trigger hewan peliharaan.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold">hewan</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs">RELAY OFF</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Validasi kemampuan eliminasi false-trigger hewan peliharaan.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-06</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-06</td>
                 <td class="py-3.5 px-6">Hewan Lembu / Kambing Melintas</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono text-xs">hewan</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-rose-500/10 text-rose-400 font-bold text-xs">RELAY OFF</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Validasi mengabaikan hewan ternak lingkungan perdesaan.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold">hewan</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs">RELAY OFF</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Validasi mengabaikan hewan ternak lingkungan perdesaan.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-07</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-07</td>
                 <td class="py-3.5 px-6">Kendaraan Melintas (Sepeda Motor / Mobil)</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 font-mono text-xs">kendaraan</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 font-bold text-xs">RELAY ON</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Pencahayaan otomatis untuk keselamatan pengguna jalan.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-mono text-xs font-semibold">kendaraan</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">RELAY ON</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Pencahayaan otomatis untuk keselamatan pengguna jalan.</td>
               </tr>
-              <tr class="hover:bg-slate-800/30 transition-colors">
-                <td class="py-3.5 px-6 font-mono font-bold text-sky-400">SK-08</td>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                <td class="py-3.5 px-6 font-mono font-bold text-sky-600 dark:text-sky-400">SK-08</td>
                 <td class="py-3.5 px-6">Multi-Objek (Manusia &amp; Hewan Bersamaan)</td>
-                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono text-xs">manusia</span></td>
-                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 font-bold text-xs">RELAY ON</span></td>
-                <td class="py-3.5 px-6 text-slate-400 text-xs">Logika prioritas: jika terdeteksi manusia, lampu tetap harus menyala.</td>
+                <td class="py-3.5 px-6"><span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-semibold">manusia</span></td>
+                <td class="py-3.5 px-6"><span class="px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">RELAY ON</span></td>
+                <td class="py-3.5 px-6 text-slate-500 dark:text-slate-400 text-xs">Logika prioritas: jika terdeteksi manusia, lampu tetap harus menyala.</td>
               </tr>
             </tbody>
           </table>
@@ -661,13 +711,13 @@
     <!-- =========================================================================
          SECTION 5: TIM PENELITI & PEMBIMBING (Unified Team Avatars)
          ========================================================================= -->
-    <section id="peneliti" class="py-16 sm:py-24 border-t border-slate-800/80 bg-slate-950">
+    <section id="peneliti" class="py-16 sm:py-24 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 transition-colors duration-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <span class="text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Data Akademis</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Tim Peneliti &amp; Pembimbing</h2>
-          <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+          <span class="text-sky-600 dark:text-sky-400 font-mono uppercase text-xs tracking-wider font-semibold">Data Akademis</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">Tim Peneliti &amp; Pembimbing</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
             Proyek penelitian skripsi sarjana Informatika, Fakultas Ilmu Komputer, Universitas Almuslim.
           </p>
         </div>
@@ -675,37 +725,37 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           
           <!-- Peneliti Utama -->
-          <article class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center team-card transition-all glow-card">
+          <article class="p-8 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center team-card transition-all glow-card shadow-sm dark:shadow-none">
             <div class="team-avatar">
               <i data-lucide="user" class="w-10 h-10"></i>
             </div>
-            <h3 class="text-lg font-bold text-white mb-1">Ikhsan Wahyudi</h3>
-            <div class="text-sky-400 font-mono text-xs font-semibold mb-3">NPM: 235520110043</div>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Ikhsan Wahyudi</h3>
+            <div class="text-sky-600 dark:text-sky-400 font-mono text-xs font-semibold mb-3">NPM: 235520110043</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Peneliti Utama / Mahasiswa Program Studi S1 Informatika, Universitas Almuslim.
             </p>
           </article>
 
           <!-- Pembimbing 1 -->
-          <article class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center team-card transition-all glow-card">
+          <article class="p-8 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center team-card transition-all glow-card shadow-sm dark:shadow-none">
             <div class="team-avatar">
               <i data-lucide="user" class="w-10 h-10"></i>
             </div>
-            <h3 class="text-lg font-bold text-white mb-1">Dedy Armiady, S.Kom., M.Kom.</h3>
-            <div class="text-sky-400 font-mono text-xs font-semibold mb-3">Dosen Pembimbing I</div>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Dedy Armiady, S.Kom., M.Kom.</h3>
+            <div class="text-sky-600 dark:text-sky-400 font-mono text-xs font-semibold mb-3">Dosen Pembimbing I</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Dosen Pembimbing Bidang Arsitektur Sistem Komputer &amp; Jaringan IoT.
             </p>
           </article>
 
           <!-- Pembimbing 2 -->
-          <article class="p-8 rounded-2xl bg-slate-900/80 border border-slate-800 text-center team-card transition-all glow-card">
+          <article class="p-8 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-center team-card transition-all glow-card shadow-sm dark:shadow-none">
             <div class="team-avatar">
               <i data-lucide="user" class="w-10 h-10"></i>
             </div>
-            <h3 class="text-lg font-bold text-white mb-1">Budi Handoyo, M.Kom.</h3>
-            <div class="text-sky-400 font-mono text-xs font-semibold mb-3">Dosen Pembimbing II</div>
-            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Budi Handoyo, M.Kom.</h3>
+            <div class="text-sky-600 dark:text-sky-400 font-mono text-xs font-semibold mb-3">Dosen Pembimbing II</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Dosen Pembimbing Bidang Kecerdasan Buatan &amp; Pengolahan Citra Digital.
             </p>
           </article>
@@ -717,13 +767,13 @@
     <!-- =========================================================================
          CALL TO ACTION (CTA)
          ========================================================================= -->
-    <section class="py-16 sm:py-20 border-t border-slate-800/80 bg-slate-900/40">
+    <section class="py-16 sm:py-20 border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/60 dark:bg-slate-900/40 transition-colors duration-200">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-sky-950/70 via-slate-900 to-indigo-950/70 border border-sky-500/30 text-center relative overflow-hidden shadow-2xl">
+        <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-sky-100 via-white to-blue-50 dark:from-sky-950/70 dark:via-slate-900 dark:to-indigo-950/70 border border-sky-300 dark:border-sky-500/30 text-center relative overflow-hidden shadow-xl dark:shadow-2xl">
           <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
           
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-4 tracking-tight">Siap Menguji Sistem Lampu Pintar?</h2>
-          <p class="text-slate-300 max-w-xl mx-auto mb-8 text-sm sm:text-base leading-relaxed">
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">Siap Menguji Sistem Lampu Pintar?</h2>
+          <p class="text-slate-600 dark:text-slate-300 max-w-xl mx-auto mb-8 text-sm sm:text-base leading-relaxed">
             Pantau deteksi kamera secara langsung, analisis grafik inferensi metrik, atau uji coba jepret foto mandiri melalui Web Dashboard.
           </p>
 
@@ -732,8 +782,8 @@
               <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
               <span>Buka Dashboard Monitoring</span>
             </a>
-            <a href="/dashboard#test-lab" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-800 font-semibold text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
-              <i data-lucide="upload" class="w-4 h-4 text-sky-400"></i>
+            <a href="/dashboard#test-lab" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 font-semibold text-sm transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500">
+              <i data-lucide="upload" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
               <span>Unggah Foto Uji Mandiri</span>
             </a>
           </div>
@@ -745,38 +795,38 @@
   <!-- =========================================================================
        FOOTER (Semantic & Accessible)
        ========================================================================= -->
-  <footer class="border-t border-slate-800/80 bg-slate-950 py-12 text-slate-400 text-xs sm:text-sm">
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 bg-slate-100/80 dark:bg-slate-950 py-12 text-slate-600 dark:text-slate-400 text-xs sm:text-sm transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
         
         <div>
-          <div class="flex items-center justify-center md:justify-start gap-2 text-white font-bold text-base mb-1">
-            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+          <div class="flex items-center justify-center md:justify-start gap-2 text-slate-900 dark:text-white font-bold text-base mb-1">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 dark:text-amber-400"></i>
             <span>SmartLamp YOLOv8</span>
           </div>
-          <p class="text-slate-500 text-xs max-w-md">
+          <p class="text-slate-500 dark:text-slate-500 text-xs max-w-md">
             Sistem Kendali Lampu Pintar Menggunakan Deep Learning &bull; Skripsi Ikhsan Wahyudi (235520110043) &bull; Fakultas Ilmu Komputer, Universitas Almuslim.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-xs text-slate-400">
-          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">Flask 3.0</span>
-          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">YOLOv8</span>
-          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">PyTorch CPU</span>
-          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800">ESP32-S3</span>
+        <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-xs text-slate-600 dark:text-slate-400">
+          <span class="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Flask 3.0</span>
+          <span class="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">YOLOv8</span>
+          <span class="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">PyTorch CPU</span>
+          <span class="px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">ESP32-S3</span>
         </div>
 
       </div>
 
-      <div class="mt-8 pt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+      <div class="mt-8 pt-8 border-t border-slate-200 dark:border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-600">
         <span>&copy; 2026 Ikhsan Wahyudi. Hak Cipta Dilindungi Undang-Undang.</span>
-        <span>Subdomain: <a href="https://ikhsan.mhsfikom.my.id" class="text-sky-400 hover:underline">ikhsan.mhsfikom.my.id</a></span>
+        <span>Subdomain: <a href="https://ikhsan.mhsfikom.my.id" class="text-sky-600 dark:text-sky-400 hover:underline">ikhsan.mhsfikom.my.id</a></span>
       </div>
     </div>
   </footer>
 
   <!-- =========================================================================
-       CLIENT-SIDE JAVASCRIPT (Service & Reactive Polling)
+       CLIENT-SIDE JAVASCRIPT (Theme Switcher, Service & Reactive Polling)
        ========================================================================= -->
   <script>
     // Initialize Lucide Icons
@@ -784,6 +834,13 @@
       if (window.lucide) {
         lucide.createIcons();
       }
+    }
+
+    // Theme Switcher (Light / Dark)
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      refreshIcons();
     }
 
     // Toggle Mobile Navigation

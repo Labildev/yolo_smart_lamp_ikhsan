@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="dark scroll-smooth">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,15 @@
   
   <!-- Favicon -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>">
+
+  <!-- Immediate Theme Check Script (Prevents FOUC) -->
+  <script>
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,13 +65,22 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .dark ::-webkit-scrollbar-track {
       background: #090d16;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e293b;
+      background: #cbd5e1;
       border-radius: 9999px;
     }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+    }
     ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
       background: #334155;
     }
 
@@ -88,11 +106,11 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex selection:bg-sky-500 selection:text-white">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex selection:bg-sky-500 selection:text-white transition-colors duration-200">
 
   <!-- Mobile Backdrop Overlay -->
   <div id="sidebarBackdrop" 
-       class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden md:hidden transition-opacity duration-300" 
+       class="fixed inset-0 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-sm z-40 hidden md:hidden transition-opacity duration-300" 
        onclick="toggleSidebar()" 
        aria-hidden="true"></div>
 
@@ -100,7 +118,7 @@
        SIDEBAR NAVIGATION (Desktop Fixed + Mobile Slide-Over Drawer)
        ========================================================================= -->
   <aside id="appSidebar" 
-         class="fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-900 border-r border-slate-800 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none"
+         class="fixed top-0 bottom-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none"
          aria-label="Sidebar Dashboard">
     
     <!-- Top Part -->
@@ -114,72 +132,72 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-white text-base tracking-tight">Smart<span class="text-sky-400">Lamp</span></span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20 font-bold">AI</span>
+              <span class="font-extrabold text-slate-900 dark:text-white text-base tracking-tight">Smart<span class="text-sky-600 dark:text-sky-400">Lamp</span></span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-bold">AI</span>
             </div>
-            <div class="text-[11px] font-mono text-slate-400">YOLOv8 &bull; ESP32-S3</div>
+            <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">YOLOv8 &bull; ESP32-S3</div>
           </div>
         </a>
 
         <!-- Mobile Close Button -->
-        <button type="button" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" onclick="toggleSidebar()" aria-label="Tutup Menu">
+        <button type="button" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" onclick="toggleSidebar()" aria-label="Tutup Menu">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <!-- Researcher Identity Badge Card -->
-      <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none">
         <div class="flex items-center gap-2.5 mb-1.5">
-          <div class="w-7 h-7 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+          <div class="w-7 h-7 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400">
             <i data-lucide="user" class="w-4 h-4"></i>
           </div>
-          <span class="text-sm font-bold text-white tracking-wide">Ikhsan Wahyudi</span>
+          <span class="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Ikhsan Wahyudi</span>
         </div>
-        <div class="font-mono text-xs text-amber-400 font-semibold mb-1">NPM: 235520110043</div>
-        <div class="text-[11px] text-slate-400 leading-tight">Informatika &bull; Universitas Almuslim</div>
+        <div class="font-mono text-xs text-amber-600 dark:text-amber-400 font-semibold mb-1">NPM: 235520110043</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">Informatika &bull; Universitas Almuslim</div>
       </div>
 
       <!-- Navigation Links -->
       <nav class="space-y-1 text-sm font-medium" aria-label="Menu Dashboard">
-        <div class="text-[10px] font-mono uppercase text-slate-400 font-bold tracking-wider px-3 mb-2">Navigasi Utama</div>
+        <div class="text-[10px] font-mono uppercase text-slate-400 dark:text-slate-500 font-bold tracking-wider px-3 mb-2">Navigasi Utama</div>
 
-        <a href="#overview" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group active-nav" onclick="handleNavClick(this)">
-          <i data-lucide="layout-grid" class="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#overview" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group active-nav" onclick="handleNavClick(this)">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform"></i>
           <span>Ringkasan Sistem</span>
         </a>
 
-        <a href="#live-monitor" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
-          <i data-lucide="monitor" class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#live-monitor" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="monitor" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform"></i>
           <span>Live Monitor &amp; Relay</span>
         </a>
 
-        <a href="#webcam-lab" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
-          <i data-lucide="camera" class="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#webcam-lab" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="camera" class="w-4 h-4 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform"></i>
           <span>Kamera Laptop (Webcam)</span>
         </a>
 
-        <a href="#test-lab" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
-          <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#test-lab" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="flask-conical" class="w-4 h-4 text-amber-500 dark:text-amber-400 group-hover:scale-110 transition-transform"></i>
           <span>Test Lab Mandiri</span>
         </a>
 
-        <a href="#analisis" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
-          <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#analisis" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-500 dark:text-indigo-400 group-hover:scale-110 transition-transform"></i>
           <span>Grafik &amp; Analisis</span>
         </a>
 
-        <a href="#log-pengujian" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
-          <i data-lucide="table" class="w-4 h-4 text-teal-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#log-pengujian" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="table" class="w-4 h-4 text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform"></i>
           <span>Rekap Data Uji (CSV)</span>
         </a>
 
-        <a href="#hardware-info" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
-          <i data-lucide="cpu" class="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform"></i>
+        <a href="#hardware-info" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="cpu" class="w-4 h-4 text-rose-500 dark:text-rose-400 group-hover:scale-110 transition-transform"></i>
           <span>Spesifikasi Hardware</span>
         </a>
 
-        <div class="pt-3 border-t border-slate-800/80">
-          <a href="/" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-sky-400 hover:text-sky-300 hover:bg-slate-800/50 transition-colors">
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800/80">
+          <a href="/" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
             <span>Kembali ke Beranda</span>
           </a>
@@ -189,32 +207,32 @@
     </div>
 
     <!-- Bottom Diagnostics & Status -->
-    <div class="p-4 border-t border-slate-800 bg-slate-950/60 space-y-3">
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-3">
       
       <!-- Diagnostic Box -->
-      <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono space-y-1.5">
+      <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-1.5 shadow-sm dark:shadow-none">
         <div class="flex items-center justify-between">
-          <span class="text-slate-400">Status Server:</span>
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold text-[10px]">ONLINE</span>
+          <span class="text-slate-500 dark:text-slate-400">Status Server:</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">ONLINE</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-400">Target Host:</span>
-          <span class="text-sky-400 truncate max-w-[110px]" title="ikhsan.mhsfikom.my.id">mhsfikom.my.id</span>
+          <span class="text-slate-500 dark:text-slate-400">Target Host:</span>
+          <span class="text-sky-600 dark:text-sky-400 truncate max-w-[110px]" title="ikhsan.mhsfikom.my.id">mhsfikom.my.id</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-400">Model AI:</span>
-          <span class="text-amber-400 font-bold" id="side-model-type">yolov8n.pt</span>
+          <span class="text-slate-500 dark:text-slate-400">Model AI:</span>
+          <span class="text-amber-500 dark:text-amber-400 font-bold" id="side-model-type">yolov8n.pt</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-400">Thread BLAS:</span>
-          <span class="text-emerald-400 font-bold">1 (Safe NPROC)</span>
+          <span class="text-slate-500 dark:text-slate-400">Thread BLAS:</span>
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold">1 (Safe NPROC)</span>
         </div>
       </div>
 
       <!-- Real-time Clock & Copyright -->
-      <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+      <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
         <span>&copy; 2026 Ikhsan W.</span>
-        <span class="text-sky-400 font-bold" id="clock-sidebar">--:--:--</span>
+        <span class="text-sky-600 dark:text-sky-400 font-bold" id="clock-sidebar">--:--:--</span>
       </div>
 
     </div>
@@ -224,20 +242,20 @@
   <!-- =========================================================================
        MAIN CONTENT WRAPPER
        ========================================================================= -->
-  <div class="flex-1 min-h-screen bg-slate-950 flex flex-col md:pl-72 transition-all">
+  <div class="flex-1 min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col md:pl-72 transition-colors duration-200">
     
-    <!-- Top Sticky Navbar -->
-    <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+    <!-- Top Sticky Navbar with Light/Dark Theme Switcher -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between transition-colors duration-200">
       
       <div class="flex items-center gap-3">
         <!-- Mobile Sidebar Hamburger -->
-        <button type="button" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" onclick="toggleSidebar()" aria-label="Buka Sidebar">
+        <button type="button" class="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" onclick="toggleSidebar()" aria-label="Buka Sidebar">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
 
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Dashboard Sistem Kendali Lampu Pintar</h1>
-          <div class="text-xs font-mono text-sky-400 hidden sm:block">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">Dashboard Sistem Kendali Lampu Pintar</h1>
+          <div class="text-xs font-mono text-sky-600 dark:text-sky-400 hidden sm:block">
             Implementasi YOLOv8 &bull; ESP32-S3-CAM &bull; Subdomain: ikhsan.mhsfikom.my.id
           </div>
         </div>
@@ -246,19 +264,30 @@
       <!-- Header Action Controls -->
       <div class="flex items-center gap-2 sm:gap-3">
         
+        <!-- Theme Toggle Button (Light / Dark) -->
+        <button type="button" 
+                id="themeToggleBtnDashboard"
+                class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                onclick="toggleTheme()" 
+                title="Ganti Mode Terang / Gelap" 
+                aria-label="Ganti Tema Tampilan">
+          <i data-lucide="sun" id="dashSunIcon" class="w-4 h-4 hidden dark:inline-block text-amber-400"></i>
+          <i data-lucide="moon" id="dashMoonIcon" class="w-4 h-4 inline-block dark:hidden text-sky-600"></i>
+        </button>
+
         <!-- Cloud Online Pill -->
-        <div class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
           <span>Peladen Cloud Aktif</span>
         </div>
 
         <!-- Refresh Button -->
         <button type="button" 
                 id="btnHeaderRefresh"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-200 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95" 
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95" 
                 onclick="manualRefreshAll()" 
                 title="Segarkan Data Real-Time">
-          <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+          <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400"></i>
           <span class="hidden sm:inline">Refresh</span>
         </button>
 
@@ -274,9 +303,9 @@
     </header>
 
     <!-- Error Banner (4 UI States: Error Fallback) -->
-    <div id="globalErrorBanner" class="hidden mx-4 sm:mx-8 mt-4 p-4 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-4 shadow-lg">
+    <div id="globalErrorBanner" class="hidden mx-4 sm:mx-8 mt-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-4 shadow-lg">
       <div class="flex items-center gap-3">
-        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 shrink-0"></i>
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0"></i>
         <span id="globalErrorMessage">Gagal terhubung dengan peladen API backend. Silakan periksa jaringan Anda.</span>
       </div>
       <button type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0 transition-colors" onclick="manualRefreshAll()">
@@ -293,72 +322,72 @@
       <section id="overview" class="space-y-4">
         
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-mono uppercase tracking-wider font-bold text-slate-400 flex items-center gap-2">
-            <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+          <h2 class="text-sm font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
             <span>Metrik Utama &amp; Status Aktuator</span>
           </h2>
-          <span class="text-xs font-mono text-slate-500" id="kpi-total-tests">Total Uji: 0 kali</span>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400" id="kpi-total-tests">Total Uji: 0 kali</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           
           <!-- Card 1: Status Relay Lampu -->
-          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 relative overflow-hidden transition-all glow-card" id="kpi-card-relay">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 relative overflow-hidden transition-all shadow-sm dark:shadow-none glow-card" id="kpi-card-relay">
             <div class="flex items-center gap-4">
-              <div id="kpi-relay-icon" class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 shrink-0">
+              <div id="kpi-relay-icon" class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0">
                 <i data-lucide="lightbulb" class="w-7 h-7"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">STATUS RELAY LAMPU</div>
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">STATUS RELAY LAMPU</div>
                 <div class="flex items-center gap-2 mt-1">
-                  <span class="text-xl sm:text-2xl font-extrabold text-white" id="kpi-relay-text">RELAY OFF</span>
-                  <span class="w-3 h-3 rounded-full bg-slate-600 inline-block" id="kpi-lamp-dot"></span>
+                  <span class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white" id="kpi-relay-text">RELAY OFF</span>
+                  <span class="w-3 h-3 rounded-full bg-slate-400 dark:bg-slate-600 inline-block" id="kpi-lamp-dot"></span>
                 </div>
-                <div class="text-[11px] font-mono text-sky-400 mt-1" id="kpi-relay-pin">GPIO 14 (Active LOW)</div>
+                <div class="text-[11px] font-mono text-sky-600 dark:text-sky-400 mt-1" id="kpi-relay-pin">GPIO 14 (Active LOW)</div>
               </div>
             </div>
           </div>
 
           <!-- Card 2: Kategori Objek Terakhir -->
-          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 transition-all glow-card">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all shadow-sm dark:shadow-none glow-card">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
                 <i data-lucide="scan-face" class="w-7 h-7"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">KATEGORI TERAKHIR</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1 uppercase truncate" id="kpi-category">-</div>
-                <div class="text-[11px] font-mono text-slate-400 mt-1 truncate" id="kpi-classes">Menunggu citra</div>
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">KATEGORI TERAKHIR</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-1 uppercase truncate" id="kpi-category">-</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1 truncate" id="kpi-classes">Menunggu citra</div>
               </div>
             </div>
           </div>
 
           <!-- Card 3: Tingkat Kepercayaan (Confidence) -->
-          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 transition-all glow-card">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all shadow-sm dark:shadow-none glow-card">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <i data-lucide="shield-check" class="w-7 h-7"></i>
               </div>
               <div class="flex-1 min-w-0">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">TINGKAT KEPERCAYAAN</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1" id="kpi-confidence">0.0%</div>
-                <div class="w-full bg-slate-800 rounded-full h-1.5 mt-2 overflow-hidden">
-                  <div class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500" id="kpi-confidence-bar" style="width: 0%"></div>
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">TINGKAT KEPERCAYAAN</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1" id="kpi-confidence">0.0%</div>
+                <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div class="bg-emerald-500 dark:bg-emerald-400 h-1.5 rounded-full transition-all duration-500" id="kpi-confidence-bar" style="width: 0%"></div>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Card 4: Waktu Inferensi AI (Latency) -->
-          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 transition-all glow-card">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all shadow-sm dark:shadow-none glow-card">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
                 <i data-lucide="zap" class="w-7 h-7"></i>
               </div>
               <div class="min-w-0">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">WAKTU INFERENSI AI</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-indigo-400 mt-1" id="kpi-inference-time">0.0 ms</div>
-                <div class="text-[11px] font-mono text-slate-400 mt-1">Standar Skripsi: &lt; 300 ms</div>
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">WAKTU INFERENSI AI</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-1" id="kpi-inference-time">0.0 ms</div>
+                <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-1">Standar Skripsi: &lt; 300 ms</div>
               </div>
             </div>
           </div>
@@ -366,28 +395,28 @@
         </div>
       </section>
 
-      <!-- =====================================================================
+      <!-- =========================================================================
            SECTION 2: LIVE MONITOR & KEPUTUSAN SISTEM (Zero CLS)
-           ===================================================================== -->
+           ========================================================================= -->
       <section id="live-monitor" class="space-y-4">
         
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           <!-- Left: Frame Citra Terakhir (Fixed Aspect Ratio: aspect-video) -->
-          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
             
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div class="flex items-center gap-2">
-                <i data-lucide="eye" class="w-4 h-4 text-sky-400"></i>
-                <h3 class="text-sm font-bold text-white">Citra Terakhir dengan Bounding Box YOLOv8</h3>
+                <i data-lucide="eye" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Citra Terakhir dengan Bounding Box YOLOv8</h3>
               </div>
-              <button type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors" onclick="refreshImageManual()" title="Segarkan Gambar">
+              <button type="button" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs transition-colors" onclick="refreshImageManual()" title="Segarkan Gambar">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               </button>
             </div>
 
             <!-- Zero CLS: aspect-video container -->
-            <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center group">
+            <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800 flex items-center justify-center group">
               <img id="live-detection-img" 
                    src="/static/latest_detection.jpg" 
                    alt="Hasil Inferensi YOLOv8 Terkini" 
@@ -405,57 +434,57 @@
               </div>
             </div>
 
-            <div class="text-xs text-slate-400 flex items-center justify-between">
+            <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
               <span>Resolusi: VGA (640&times;480 piksel)</span>
-              <span class="font-mono text-sky-400">Deteksi Otomatis Real-Time</span>
+              <span class="font-mono text-sky-600 dark:text-sky-400">Deteksi Otomatis Real-Time</span>
             </div>
 
           </div>
 
           <!-- Right: Detail Keputusan Relay & Parameter Teknis -->
-          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+          <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-5">
             
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
-              <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i>
-              <h3 class="text-sm font-bold text-white">Logika Keputusan &amp; Parameter Aktuator</h3>
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <i data-lucide="sliders" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Logika Keputusan &amp; Parameter Aktuator</h3>
             </div>
 
             <!-- Decision Box Highlight -->
-            <div id="decision-box" class="p-4 rounded-xl bg-slate-950 border border-slate-800 transition-all space-y-1.5">
-              <div class="text-xs font-mono uppercase text-slate-400 font-semibold">STATUS KEPUTUSAN RELAY</div>
-              <div class="text-lg font-extrabold text-white flex items-center gap-2" id="decision-title">
+            <div id="decision-box" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 transition-all space-y-1.5">
+              <div class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 font-semibold">STATUS KEPUTUSAN RELAY</div>
+              <div class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2" id="decision-title">
                 RELAY OFF (LAMPU PADAM)
               </div>
-              <p class="text-xs text-slate-400 leading-relaxed" id="decision-desc">
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" id="decision-desc">
                 Tidak terdeteksi manusia atau kendaraan. Lampu tetap padam untuk menghemat energi listrik.
               </p>
             </div>
 
             <!-- Technical Parameter List -->
             <div class="space-y-2.5 text-xs">
-              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                <span class="text-slate-400">Pin Relay Aktuator</span>
-                <span class="font-mono text-white font-bold">GPIO 14 (Active LOW)</span>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Pin Relay Aktuator</span>
+                <span class="font-mono text-slate-900 dark:text-white font-bold">GPIO 14 (Active LOW)</span>
               </div>
-              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                <span class="text-slate-400">Durasi Nyala Dasar</span>
-                <span class="font-mono text-sky-400 font-bold">10 Detik (Timer Software)</span>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Durasi Nyala Dasar</span>
+                <span class="font-mono text-sky-600 dark:text-sky-400 font-bold">10 Detik (Timer Software)</span>
               </div>
-              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                <span class="text-slate-400">Ambang Batas Kepercayaan</span>
-                <span class="font-mono text-amber-400 font-bold">Confidence &ge; 50%</span>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Ambang Batas Kepercayaan</span>
+                <span class="font-mono text-amber-600 dark:text-amber-400 font-bold">Confidence &ge; 50%</span>
               </div>
-              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                <span class="text-slate-400">Model Komputasi Vision</span>
-                <span class="font-mono text-emerald-400 font-bold">YOLOv8 Nano (PyTorch CPU)</span>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                <span class="text-slate-500 dark:text-slate-400">Model Komputasi Vision</span>
+                <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">YOLOv8 Nano (PyTorch CPU)</span>
               </div>
             </div>
 
             <!-- Detected Classes Badges Container -->
             <div>
-              <div class="text-xs text-slate-400 mb-2">Daftar Objek Teridentifikasi:</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mb-2">Daftar Objek Teridentifikasi:</div>
               <div id="detected-objects-list" class="flex flex-wrap gap-1.5">
-                <span class="text-xs text-slate-500 italic">Tidak ada objek teridentifikasi.</span>
+                <span class="text-xs text-slate-400 dark:text-slate-500 italic">Tidak ada objek teridentifikasi.</span>
               </div>
             </div>
 
@@ -464,44 +493,44 @@
         </div>
       </section>
 
-      <!-- =====================================================================
+      <!-- =========================================================================
            SECTION 3: LABORATORIUM PENGUJIAN (Webcam Simulator & Upload Lab)
-           ===================================================================== -->
+           ========================================================================= -->
       <section id="webcam-lab" class="space-y-6">
         
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-6">
           
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <div class="flex items-center gap-2">
-                <i data-lucide="video" class="w-5 h-5 text-sky-400"></i>
-                <h3 class="text-base font-bold text-white">Simulator Kamera Laptop (Pengujian Langsung)</h3>
+                <i data-lucide="video" class="w-5 h-5 text-sky-600 dark:text-sky-400"></i>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Simulator Kamera Laptop (Pengujian Langsung)</h3>
               </div>
-              <p class="text-xs text-slate-400 mt-1">
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Jalankan uji coba deteksi AI YOLOv8 langsung menggunakan webcam bawaan laptop Anda tanpa perangkat keras fisik.
               </p>
             </div>
 
             <!-- Auto-scan indicator badge -->
-            <div id="scanIndicator" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono">
-              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <div id="scanIndicator" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-mono">
+              <span class="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping"></span>
               <span>Scanning Tiap 2 Detik...</span>
             </div>
           </div>
 
           <!-- Video Frame Container (Fixed Aspect Ratio: aspect-video) -->
-          <div class="relative aspect-video w-full max-w-2xl mx-auto rounded-2xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center">
+          <div class="relative aspect-video w-full max-w-2xl mx-auto rounded-2xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800 flex items-center justify-center">
             
             <!-- Video Stream Element -->
             <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
 
             <!-- Placeholder Screen when Camera is OFF -->
             <div id="webcamPlaceholder" class="p-6 text-center space-y-3">
-              <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-400 mx-auto">
+              <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto">
                 <i data-lucide="camera-off" class="w-7 h-7"></i>
               </div>
-              <h4 class="text-sm font-bold text-white">Kamera Laptop Belum Diaktifkan</h4>
-              <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">Kamera Laptop Belum Diaktifkan</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
                 Klik tombol <strong>"Buka Kamera Laptop"</strong> di bawah untuk menyalakan webcam browser Anda dan menjepret frame uji respons AI.
               </p>
               <button type="button" 
@@ -518,16 +547,16 @@
           </div>
 
           <!-- Real-Time Camera Telemetry Banner -->
-          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
             <div class="flex items-center gap-2">
-              <span class="text-slate-400">Hasil Deteksi Kamera:</span>
-              <span id="webcamResultCategory" class="text-sky-400 font-bold uppercase">-</span>
+              <span class="text-slate-500 dark:text-slate-400">Hasil Deteksi Kamera:</span>
+              <span id="webcamResultCategory" class="text-sky-600 dark:text-sky-400 font-bold uppercase">-</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-slate-400">Respon Relay:</span>
-              <span id="webcamResultRelay" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">RELAY OFF</span>
+              <span class="text-slate-500 dark:text-slate-400">Respon Relay:</span>
+              <span id="webcamResultRelay" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[10px]">RELAY OFF</span>
             </div>
-            <div class="text-slate-400" id="webcamResultMetrics">
+            <div class="text-slate-500 dark:text-slate-400" id="webcamResultMetrics">
               Confidence: 0% &bull; Waktu: 0 ms
             </div>
           </div>
@@ -546,7 +575,7 @@
             <button type="button" 
                     id="btnAutoScan" 
                     disabled 
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" 
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" 
                     onclick="toggleAutoScan()">
               <i data-lucide="repeat" class="w-4 h-4"></i>
               <span id="autoScanText">Mulai Scan Otomatis (Tiap 2 Detik)</span>
@@ -555,7 +584,7 @@
             <button type="button" 
                     id="btnStopCam" 
                     style="display: none;" 
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" 
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-200 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" 
                     onclick="stopWebcam()">
               <i data-lucide="video-off" class="w-4 h-4"></i>
               <span>Matikan Kamera</span>
@@ -569,14 +598,14 @@
         </div>
 
         <!-- Sub-section B: Uji Coba Citra Mandiri & Skenario Sampel -->
-        <div id="test-lab" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+        <div id="test-lab" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-6">
           
-          <div class="pb-4 border-b border-slate-800">
+          <div class="pb-4 border-b border-slate-200 dark:border-slate-800">
             <div class="flex items-center gap-2">
-              <i data-lucide="flask-conical" class="w-5 h-5 text-amber-400"></i>
-              <h3 class="text-base font-bold text-white">Uji Coba Citra Mandiri &amp; Skenario Sampel Bab V</h3>
+              <i data-lucide="flask-conical" class="w-5 h-5 text-amber-500 dark:text-amber-400"></i>
+              <h3 class="text-base font-bold text-slate-900 dark:text-white">Uji Coba Citra Mandiri &amp; Skenario Sampel Bab V</h3>
             </div>
-            <p class="text-xs text-slate-400 mt-1">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Unggah foto uji dari komputer Anda atau pilih salah satu sampel skenario siap pakai di bawah.
             </p>
           </div>
@@ -585,83 +614,83 @@
             
             <!-- Drag & Drop Upload Zone (Form Validation Compliant) -->
             <div class="lg:col-span-6 space-y-3">
-              <label class="block text-xs font-semibold text-slate-300">Unggah Berkas Citra Uji (JPG / PNG):</label>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Unggah Berkas Citra Uji (JPG / PNG):</label>
               
               <div id="dropZone" 
-                   class="border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-8 text-center bg-slate-950/50 hover:bg-sky-500/5 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
+                   class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-sky-500 rounded-2xl p-8 text-center bg-slate-50/50 dark:bg-slate-950/50 hover:bg-sky-50 dark:hover:bg-sky-500/5 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
                    onclick="document.getElementById('fileInput').click()">
-                <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400">
+                <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-600 dark:text-sky-400">
                   <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                 </div>
-                <div class="text-sm font-semibold text-white">Tarik &amp; Lepaskan berkas di sini</div>
-                <div class="text-xs text-slate-400">atau klik untuk memilih foto dari direktori laptop Anda</div>
+                <div class="text-sm font-semibold text-slate-900 dark:text-white">Tarik &amp; Lepaskan berkas di sini</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">atau klik untuk memilih foto dari direktori laptop Anda</div>
                 <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg" class="hidden" onchange="handleFileSelect(event)">
               </div>
 
               <!-- Actionable Validation Error Message Display -->
-              <div id="uploadErrorMsg" class="hidden text-xs text-rose-400 flex items-center gap-1.5 mt-1">
+              <div id="uploadErrorMsg" class="hidden text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5 mt-1">
                 <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
                 <span id="uploadErrorText">Format berkas tidak valid. Harap gunakan citra JPG atau PNG.</span>
               </div>
 
               <!-- Upload Status & Double Submit Spinner Indicator -->
-              <div id="uploadStatus" class="text-xs font-mono text-slate-400 min-h-[20px]"></div>
+              <div id="uploadStatus" class="text-xs font-mono text-slate-600 dark:text-slate-400 min-h-[20px]"></div>
             </div>
 
             <!-- One-Click Sample Test Buttons -->
             <div class="lg:col-span-6 space-y-3">
-              <label class="block text-xs font-semibold text-slate-300">Sampel Pengujian Cepat Skripsi (1-Klik):</label>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Sampel Pengujian Cepat Skripsi (1-Klik):</label>
               
               <div class="grid grid-cols-1 gap-2.5">
                 
                 <button type="button" 
-                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-sky-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
                         onclick="runSampleTest('uji_kosong.jpg', this)">
                   <div>
-                    <div class="text-xs font-bold text-white group-hover:text-sky-400 transition-colors">Sampel SK-01: Latar Belakang Kosong</div>
-                    <div class="text-[11px] text-slate-400">Ekspektasi: Objek Kosong &rarr; RELAY OFF</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">Sampel SK-01: Latar Belakang Kosong</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Ekspektasi: Objek Kosong &rarr; RELAY OFF</div>
                   </div>
-                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors"></i>
                 </button>
 
                 <button type="button" 
-                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
                         onclick="runSampleTest('uji_manusia_dekat.jpg', this)">
                   <div>
-                    <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">Sampel SK-02: Manusia Jarak Dekat (1,5m)</div>
-                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Manusia &rarr; RELAY ON</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Sampel SK-02: Manusia Jarak Dekat (1,5m)</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Ekspektasi: Terdeteksi Manusia &rarr; RELAY ON</div>
                   </div>
-                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-emerald-400 transition-colors"></i>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors"></i>
                 </button>
 
                 <button type="button" 
-                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
                         onclick="runSampleTest('uji_kucing.jpg', this)">
                   <div>
-                    <div class="text-xs font-bold text-white group-hover:text-amber-400 transition-colors">Sampel SK-05: Hewan Kucing Melintas</div>
-                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Kucing &rarr; RELAY OFF (Lampu Padam)</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Sampel SK-05: Hewan Kucing Melintas</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Ekspektasi: Terdeteksi Kucing &rarr; RELAY OFF (Lampu Padam)</div>
                   </div>
-                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-amber-400 transition-colors"></i>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors"></i>
                 </button>
 
                 <button type="button" 
-                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-sky-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
                         onclick="runSampleTest('uji_motor.jpg', this)">
                   <div>
-                    <div class="text-xs font-bold text-white group-hover:text-sky-400 transition-colors">Sampel SK-07: Sepeda Motor Melintas</div>
-                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Kendaraan &rarr; RELAY ON</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">Sampel SK-07: Sepeda Motor Melintas</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Ekspektasi: Terdeteksi Kendaraan &rarr; RELAY ON</div>
                   </div>
-                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors"></i>
                 </button>
 
                 <button type="button" 
-                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-indigo-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
                         onclick="runSampleTest('uji_manusia_bus.jpg', this)">
                   <div>
-                    <div class="text-xs font-bold text-white group-hover:text-indigo-400 transition-colors">Sampel SK-08: Multi-Objek (Manusia &amp; Bus)</div>
-                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Manusia (Prioritas) &rarr; RELAY ON</div>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Sampel SK-08: Multi-Objek (Manusia &amp; Bus)</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">Ekspektasi: Terdeteksi Manusia (Prioritas) &rarr; RELAY ON</div>
                   </div>
-                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-indigo-400 transition-colors"></i>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"></i>
                 </button>
 
               </div>
@@ -673,18 +702,18 @@
 
       </section>
 
-      <!-- =====================================================================
+      <!-- =========================================================================
            SECTION 4: GRAFIK & ANALISIS STATISTIK
-           ===================================================================== -->
+           ========================================================================= -->
       <section id="analisis" class="space-y-4">
         
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           <!-- Chart 1: Donut Kategori Objek -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
-              <i data-lucide="pie-chart" class="w-4 h-4 text-sky-400"></i>
-              <h3 class="text-sm font-bold text-white">Distribusi Kategori Objek Terdeteksi</h3>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Distribusi Kategori Objek Terdeteksi</h3>
             </div>
             <div class="relative h-64 flex items-center justify-center">
               <canvas id="categoryChart"></canvas>
@@ -692,10 +721,10 @@
           </div>
 
           <!-- Chart 2: Bar Rata-Rata Waktu Inferensi -->
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
-              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
-              <h3 class="text-sm font-bold text-white">Rata-Rata Waktu Inferensi AI (Milidetik)</h3>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm dark:shadow-xl space-y-4">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Rata-Rata Waktu Inferensi AI (Milidetik)</h3>
             </div>
             <div class="relative h-64 flex items-center justify-center">
               <canvas id="latencyChart"></canvas>
@@ -705,19 +734,19 @@
         </div>
       </section>
 
-      <!-- =====================================================================
+      <!-- =========================================================================
            SECTION 5: TABEL LOG PENGUJIAN BAB V (4 UI States Ready)
-           ===================================================================== -->
-      <section id="log-pengujian" class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+           ========================================================================= -->
+      <section id="log-pengujian" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-xl overflow-hidden">
         
         <!-- Header with Controls & Debounced Search Input -->
-        <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <i data-lucide="table" class="w-4 h-4 text-sky-400"></i>
-              <h3 class="text-sm font-bold text-white">Rekapitulasi Data Log Pengujian (CSV)</h3>
+              <i data-lucide="table" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Rekapitulasi Data Log Pengujian (CSV)</h3>
             </div>
-            <p class="text-xs text-slate-400 mt-1">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Data persisten acuan pembuatan tabel matriks dan evaluasi Bab V Skripsi.
             </p>
           </div>
@@ -725,11 +754,11 @@
           <div class="flex items-center flex-wrap gap-2.5">
             <!-- Debounced Search Input (300ms) -->
             <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input type="text" 
                      id="logSearchInput" 
                      placeholder="Cari berkas / kategori..." 
-                     class="w-48 sm:w-56 pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors">
+                     class="w-48 sm:w-56 pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors">
             </div>
 
             <!-- Export CSV Button -->
@@ -740,10 +769,10 @@
 
             <!-- Clear All Logs Button -->
             <button type="button" 
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs font-medium transition-all" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-slate-200 dark:border-slate-800 hover:border-rose-400 dark:hover:border-rose-500/40 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 text-xs font-medium transition-all" 
                     onclick="clearLogs()" 
                     title="Hapus seluruh log dan foto pengujian">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500 dark:text-rose-400"></i>
               <span class="hidden sm:inline">Bersihkan Semua</span>
             </button>
           </div>
@@ -752,7 +781,7 @@
         <!-- Table Container -->
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs" id="logsTable">
-            <thead class="bg-slate-950/80 font-mono text-[11px] uppercase text-sky-400 border-b border-slate-800">
+            <thead class="bg-slate-100 dark:bg-slate-950/80 font-mono text-[11px] uppercase text-slate-700 dark:text-sky-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
                 <th scope="col" class="py-3 px-4 w-16 text-center">Foto</th>
@@ -766,76 +795,76 @@
                 <th scope="col" class="py-3 px-4 w-20 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="logsTableBody" class="divide-y divide-slate-800/60 font-sans text-slate-200">
+            <tbody id="logsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/60 font-sans text-slate-700 dark:text-slate-200">
               <!-- SKELETON LOADING STATE (Eliminates CLS) -->
               <tr class="animate-pulse">
-                <td class="py-3 px-4 text-center"><div class="h-4 bg-slate-800 rounded w-6 mx-auto"></div></td>
-                <td class="py-3 px-4 text-center"><div class="h-9 w-12 bg-slate-800 rounded mx-auto"></div></td>
-                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-24"></div></td>
-                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-32"></div></td>
-                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-16"></div></td>
-                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-20"></div></td>
-                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-12"></div></td>
-                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-16"></div></td>
-                <td class="py-3 px-4"><div class="h-5 bg-slate-800 rounded w-20"></div></td>
-                <td class="py-3 px-4 text-center"><div class="h-6 bg-slate-800 rounded w-14 mx-auto"></div></td>
+                <td class="py-3 px-4 text-center"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-6 mx-auto"></div></td>
+                <td class="py-3 px-4 text-center"><div class="h-9 w-12 bg-slate-200 dark:bg-slate-800 rounded mx-auto"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-24"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-32"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-16"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-20"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-12"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-16"></div></td>
+                <td class="py-3 px-4"><div class="h-5 bg-slate-200 dark:bg-slate-800 rounded w-20"></div></td>
+                <td class="py-3 px-4 text-center"><div class="h-6 bg-slate-200 dark:bg-slate-800 rounded w-14 mx-auto"></div></td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <!-- Footer Strip -->
-        <div class="p-3.5 bg-slate-950/70 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+        <div class="p-3.5 bg-slate-50 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
           <span id="logCountLabel">Menampilkan 0 data pengujian</span>
-          <span class="text-sky-400">Auto-refresh setiap 3 detik</span>
+          <span class="text-sky-600 dark:text-sky-400">Auto-refresh setiap 3 detik</span>
         </div>
 
       </section>
 
-      <!-- =====================================================================
+      <!-- =========================================================================
            SECTION 6: SPESIFIKASI HARDWARE & INFO CLASSER
-           ===================================================================== -->
-      <section id="hardware-info" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+           ========================================================================= -->
+      <section id="hardware-info" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
         
-        <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
-          <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i>
-          <h3 class="text-sm font-bold text-white">Spesifikasi Hardware &amp; Arsitektur Cloud</h3>
+        <div class="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <i data-lucide="cpu" class="w-5 h-5 text-sky-600 dark:text-sky-400"></i>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Spesifikasi Hardware &amp; Arsitektur Cloud</h3>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           <!-- Pinout Table -->
           <div>
-            <h4 class="text-xs font-bold text-white mb-2">Konfigurasi Pinout ESP32-S3:</h4>
-            <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white mb-2">Konfigurasi Pinout ESP32-S3:</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table class="w-full text-left text-xs font-mono">
-                <thead class="bg-slate-950 text-sky-400 border-b border-slate-800">
+                <thead class="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-sky-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th class="py-2.5 px-3">Komponen</th>
                     <th class="py-2.5 px-3">Pin GPIO</th>
                     <th class="py-2.5 px-3">Fungsi Teknis</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/80 text-slate-300">
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">
                   <tr>
                     <td class="py-2 px-3">Relay 5V</td>
-                    <td class="py-2 px-3 text-emerald-400 font-bold">GPIO 14</td>
-                    <td class="py-2 px-3 text-slate-400">Kendali Lampu 12V (Active LOW)</td>
+                    <td class="py-2 px-3 text-emerald-600 dark:text-emerald-400 font-bold">GPIO 14</td>
+                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400">Kendali Lampu 12V (Active LOW)</td>
                   </tr>
                   <tr>
                     <td class="py-2 px-3">Sensor PIR</td>
-                    <td class="py-2 px-3 text-amber-400 font-bold">GPIO 21</td>
-                    <td class="py-2 px-3 text-slate-400">Pemicu Gerak Bebas Clock Kamera</td>
+                    <td class="py-2 px-3 text-amber-600 dark:text-amber-400 font-bold">GPIO 21</td>
+                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400">Pemicu Gerak Bebas Clock Kamera</td>
                   </tr>
                   <tr>
                     <td class="py-2 px-3">Kamera OV2640</td>
-                    <td class="py-2 px-3 text-white">GPIO 11, 12, dll.</td>
-                    <td class="py-2 px-3 text-slate-400">Transmisi Citra VGA via DVP</td>
+                    <td class="py-2 px-3 text-slate-900 dark:text-white">GPIO 11, 12, dll.</td>
+                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400">Transmisi Citra VGA via DVP</td>
                   </tr>
                   <tr>
                     <td class="py-2 px-3">Regulator LM2596</td>
-                    <td class="py-2 px-3 text-white">VCC / GND</td>
-                    <td class="py-2 px-3 text-slate-400">Suplai Daya Stabil 5.0V / 2.5A</td>
+                    <td class="py-2 px-3 text-slate-900 dark:text-white">VCC / GND</td>
+                    <td class="py-2 px-3 text-slate-500 dark:text-slate-400">Suplai Daya Stabil 5.0V / 2.5A</td>
                   </tr>
                 </tbody>
               </table>
@@ -844,23 +873,23 @@
 
           <!-- Cloud Endpoints Box -->
           <div>
-            <h4 class="text-xs font-bold text-white mb-2">Endpoint API Produksi (cPanel Hosting):</h4>
-            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white mb-2">Endpoint API Produksi (cPanel Hosting):</h4>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Web Dashboard:</span>
-                <a href="https://ikhsan.mhsfikom.my.id" target="_blank" rel="noopener noreferrer" class="text-sky-400 font-bold hover:underline">https://ikhsan.mhsfikom.my.id</a>
+                <span class="text-slate-500 dark:text-slate-400">Web Dashboard:</span>
+                <a href="https://ikhsan.mhsfikom.my.id" target="_blank" rel="noopener noreferrer" class="text-sky-600 dark:text-sky-400 font-bold hover:underline">https://ikhsan.mhsfikom.my.id</a>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Deteksi POST:</span>
-                <span class="text-emerald-400 font-bold">/api/detect</span>
+                <span class="text-slate-500 dark:text-slate-400">Deteksi POST:</span>
+                <span class="text-emerald-600 dark:text-emerald-400 font-bold">/api/detect</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Status GET:</span>
-                <span class="text-sky-400 font-bold">/api/status</span>
+                <span class="text-slate-500 dark:text-slate-400">Status GET:</span>
+                <span class="text-sky-600 dark:text-sky-400 font-bold">/api/status</span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-slate-400">Delete Log POST:</span>
-                <span class="text-rose-400 font-bold">/api/delete-log</span>
+                <span class="text-slate-500 dark:text-slate-400">Delete Log POST:</span>
+                <span class="text-rose-600 dark:text-rose-400 font-bold">/api/delete-log</span>
               </div>
             </div>
           </div>
@@ -872,7 +901,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="p-4 bg-slate-950 border-t border-slate-800/80 text-center text-xs text-slate-500 font-mono">
+    <footer class="p-4 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800/80 text-center text-xs text-slate-500 font-mono transition-colors duration-200">
       Sistem Kendali Lampu Pintar Menggunakan Deep Learning (YOLOv8) &bull; Ikhsan Wahyudi (235520110043) &bull; S1 Informatika Universitas Almuslim &bull; 2026
     </footer>
 
@@ -882,21 +911,21 @@
        MODAL PRATINJAU FOTO DETEKSI (Accessible & Zero CLS)
        ========================================================================= -->
   <div id="photoModal" 
-       class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" 
+       class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-md" 
        role="dialog" 
        aria-modal="true" 
        aria-labelledby="modalTitle">
     
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
       
       <!-- Modal Header -->
-      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/60">
         <div class="flex items-center gap-2">
-          <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
-          <h3 class="text-sm font-bold text-white" id="modalTitle">Pratinjau Hasil Tangkapan &amp; Deteksi YOLOv8</h3>
+          <i data-lucide="camera" class="w-4 h-4 text-sky-600 dark:text-sky-400"></i>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white" id="modalTitle">Pratinjau Hasil Tangkapan &amp; Deteksi YOLOv8</h3>
         </div>
         <button type="button" 
-                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
                 onclick="closePhotoModal()" 
                 aria-label="Tutup Jendela Modal">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -907,7 +936,7 @@
       <div class="p-5 space-y-4 overflow-y-auto">
         
         <!-- Large Photo Preview Container -->
-        <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center">
+        <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800 flex items-center justify-center">
           <img id="modalPreviewImg" 
                src="" 
                alt="Pratinjau Hasil Deteksi AI" 
@@ -921,44 +950,44 @@
 
         <!-- Metadata Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div class="text-[10px] text-slate-400">No &amp; Waktu:</div>
-            <div class="font-bold text-sky-400 truncate" id="modalMetaTime"># -</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80">
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">No &amp; Waktu:</div>
+            <div class="font-bold text-sky-600 dark:text-sky-400 truncate" id="modalMetaTime"># -</div>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div class="text-[10px] text-slate-400">Kategori:</div>
-            <div class="font-bold text-white uppercase truncate" id="modalMetaCat">-</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80">
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Kategori:</div>
+            <div class="font-bold text-slate-900 dark:text-white uppercase truncate" id="modalMetaCat">-</div>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div class="text-[10px] text-slate-400">Confidence:</div>
-            <div class="font-bold text-amber-400" id="modalMetaConf">0.0%</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80">
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Confidence:</div>
+            <div class="font-bold text-amber-600 dark:text-amber-400" id="modalMetaConf">0.0%</div>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-            <div class="text-[10px] text-slate-400">Waktu Inferensi:</div>
-            <div class="font-bold text-emerald-400" id="modalMetaLatency">0.0 ms</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80">
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Waktu Inferensi:</div>
+            <div class="font-bold text-emerald-600 dark:text-emerald-400" id="modalMetaLatency">0.0 ms</div>
           </div>
         </div>
 
         <!-- Filename & Detected Classes Strip -->
-        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <div class="truncate max-w-[280px]">
-            <span class="text-slate-400">Berkas: </span>
-            <span class="text-slate-200 font-bold" id="modalMetaFilename">-</span>
+            <span class="text-slate-500 dark:text-slate-400">Berkas: </span>
+            <span class="text-slate-900 dark:text-slate-200 font-bold" id="modalMetaFilename">-</span>
           </div>
           <div>
-            <span class="text-slate-400">Objek: </span>
-            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold" id="modalMetaClasses">-</span>
+            <span class="text-slate-500 dark:text-slate-400">Objek: </span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold" id="modalMetaClasses">-</span>
           </div>
         </div>
 
       </div>
 
       <!-- Modal Footer -->
-      <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-between bg-slate-950/60">
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/60">
         <button type="button" 
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-semibold transition-colors" 
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-200 text-xs font-semibold transition-colors" 
                 onclick="deleteCurrentModalLog()">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500 dark:text-rose-400"></i>
           <span>Hapus Baris &amp; Foto Ini</span>
         </button>
 
@@ -967,7 +996,7 @@
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span>Unduh Foto</span>
           </a>
-          <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors" onclick="closePhotoModal()">
+          <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors" onclick="closePhotoModal()">
             Tutup
           </button>
         </div>
@@ -1061,6 +1090,14 @@
       }
     }
 
+    // Theme Switcher (Light / Dark)
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      refreshIcons();
+      updateChartsTheme();
+    }
+
     // Toggle Mobile Sidebar Drawer
     function toggleSidebar() {
       const sidebar = document.getElementById('appSidebar');
@@ -1077,8 +1114,8 @@
     }
 
     function handleNavClick(element) {
-      document.querySelectorAll('.sidebar-nav-link').forEach(el => el.classList.remove('bg-slate-800', 'text-white'));
-      element.classList.add('bg-slate-800', 'text-white');
+      document.querySelectorAll('.sidebar-nav-link').forEach(el => el.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white'));
+      element.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white');
       if (window.innerWidth < 768) {
         toggleSidebar();
       }
@@ -1149,22 +1186,22 @@
 
         if (isRelayOn) {
           kpiText.textContent = 'RELAY ON';
-          kpiText.className = 'text-xl sm:text-2xl font-extrabold text-emerald-400';
-          kpiIcon.className = 'w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 glow-emerald';
+          kpiText.className = 'text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400';
+          kpiIcon.className = 'w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 glow-emerald';
           kpiDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-ping inline-block';
           
-          decisionBox.className = 'p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 transition-all space-y-1.5 glow-emerald';
-          decisionTitle.className = 'text-lg font-extrabold text-emerald-400 flex items-center gap-2';
+          decisionBox.className = 'p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-500/30 transition-all space-y-1.5 glow-emerald';
+          decisionTitle.className = 'text-lg font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-2';
           decisionTitle.textContent = 'RELAY ON (LAMPU MENYALA)';
           decisionDesc.textContent = `Terdeteksi objek prioritas (${(data.category || '').toUpperCase()}). Aktuator aktif mengalirkan daya ke lampu.`;
         } else {
           kpiText.textContent = 'RELAY OFF';
-          kpiText.className = 'text-xl sm:text-2xl font-extrabold text-white';
-          kpiIcon.className = 'w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 shrink-0';
-          kpiDot.className = 'w-3 h-3 rounded-full bg-slate-600 inline-block';
+          kpiText.className = 'text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white';
+          kpiIcon.className = 'w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 shrink-0';
+          kpiDot.className = 'w-3 h-3 rounded-full bg-slate-400 dark:bg-slate-600 inline-block';
 
-          decisionBox.className = 'p-4 rounded-xl bg-slate-950 border border-slate-800 transition-all space-y-1.5';
-          decisionTitle.className = 'text-lg font-extrabold text-white flex items-center gap-2';
+          decisionBox.className = 'p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 transition-all space-y-1.5';
+          decisionTitle.className = 'text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2';
           decisionTitle.textContent = 'RELAY OFF (LAMPU PADAM)';
           decisionDesc.textContent = 'Tidak terdeteksi manusia/kendaraan. Beban lampu dipadamkan demi efisiensi energi.';
         }
@@ -1177,11 +1214,11 @@
         if (data.detected_classes && data.detected_classes.length > 0) {
           kpiClasses.textContent = data.detected_classes.join(', ');
           objectsList.innerHTML = data.detected_classes.map(c => 
-            `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-[11px] font-semibold">${c}</span>`
+            `<span class="px-2 py-0.5 rounded-full bg-sky-500/10 dark:bg-sky-500/20 border border-sky-500/30 text-sky-700 dark:text-sky-300 font-mono text-[11px] font-semibold">${c}</span>`
           ).join('');
         } else {
           kpiClasses.textContent = 'Tidak ada objek';
-          objectsList.innerHTML = '<span class="text-xs text-slate-500 italic">Tidak ada objek teridentifikasi.</span>';
+          objectsList.innerHTML = '<span class="text-xs text-slate-400 dark:text-slate-500 italic">Tidak ada objek teridentifikasi.</span>';
         }
 
         // KPI Card 3: Confidence
@@ -1236,14 +1273,14 @@
             <tr>
               <td colspan="10" class="py-12 px-4 text-center">
                 <div class="max-w-xs mx-auto space-y-3">
-                  <div class="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-500 mx-auto">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto">
                     <i data-lucide="inbox" class="w-6 h-6"></i>
                   </div>
-                  <div class="text-sm font-bold text-white">Belum Ada Riwayat Pengujian</div>
-                  <p class="text-xs text-slate-400">
+                  <div class="text-sm font-bold text-slate-900 dark:text-white">Belum Ada Riwayat Pengujian</div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">
                     Lakukan deteksi citra melalui ESP32-S3 fisik, Webcam Laptop, atau klik salah satu sampel di Test Lab.
                   </p>
-                  <a href="#test-lab" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 text-xs font-semibold transition-colors">
+                  <a href="#test-lab" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-semibold transition-colors">
                     <i data-lucide="play" class="w-3.5 h-3.5"></i>
                     <span>Coba Pengujian Pertama</span>
                   </a>
@@ -1260,14 +1297,14 @@
         tbody.innerHTML = currentLogs.map((row, idx) => {
           const isON = (row.Status_Lampu_Keputusan === 'ON' || row.lamp_action === 'ON');
           const statusBadge = isON 
-            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold font-mono text-[10px]">RELAY ON</span>' 
-            : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold font-mono text-[10px]">RELAY OFF</span>';
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-bold font-mono text-[10px]">RELAY ON</span>' 
+            : '<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold font-mono text-[10px]">RELAY OFF</span>';
 
           const cat = (row.Kategori || row.category || 'kosong').toLowerCase();
-          let catBadge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">' + cat + '</span>';
-          if (cat.includes('manusia')) catBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[10px]">manusia</span>';
-          else if (cat.includes('hewan')) catBadge = '<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono font-bold text-[10px]">hewan</span>';
-          else if (cat.includes('kendaraan')) catBadge = '<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/30 text-sky-400 font-mono font-bold text-[10px]">kendaraan</span>';
+          let catBadge = '<span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[10px]">' + cat + '</span>';
+          if (cat.includes('manusia')) catBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-[10px]">manusia</span>';
+          else if (cat.includes('hewan')) catBadge = '<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono font-bold text-[10px]">hewan</span>';
+          else if (cat.includes('kendaraan')) catBadge = '<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 font-mono font-bold text-[10px]">kendaraan</span>';
 
           const fileName = row.Nama_File || row.file_name || '';
           const imgUrl = row.image_url || ('/uploads/' + fileName);
@@ -1275,33 +1312,33 @@
           const rowId = `log-row-${idx}`;
 
           return `
-            <tr id="${rowId}" class="hover:bg-slate-800/40 transition-colors">
-              <td class="py-3 px-4 text-center font-mono font-bold text-sky-400">${rowNo}</td>
+            <tr id="${rowId}" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+              <td class="py-3 px-4 text-center font-mono font-bold text-sky-600 dark:text-sky-400">${rowNo}</td>
               <td class="py-2 px-4 text-center">
-                <div class="table-thumb w-12 h-9 rounded-lg overflow-hidden border border-slate-700 bg-slate-950 inline-flex items-center justify-center cursor-pointer mx-auto" 
+                <div class="table-thumb w-12 h-9 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950 inline-flex items-center justify-center cursor-pointer mx-auto" 
                      onclick="openPhotoModal(${idx})" 
                      title="Klik untuk memperbesar foto">
                   <img src="${imgUrl}" alt="Foto #${rowNo}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/static/latest_detection.jpg';">
                 </div>
               </td>
-              <td class="py-3 px-4 font-mono text-slate-300 text-[11px] whitespace-nowrap">${row.Timestamp || row.timestamp || '-'}</td>
-              <td class="py-3 px-4 font-mono text-slate-300 text-[11px] truncate max-w-[140px]" title="${fileName}">${fileName || '-'}</td>
+              <td class="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap">${row.Timestamp || row.timestamp || '-'}</td>
+              <td class="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 text-[11px] truncate max-w-[140px]" title="${fileName}">${fileName || '-'}</td>
               <td class="py-3 px-4">${catBadge}</td>
-              <td class="py-3 px-4 font-mono text-slate-300 text-[11px] truncate max-w-[120px]">${row.Kelas_Terdeteksi || row.detected_classes || '-'}</td>
-              <td class="py-3 px-4 font-mono text-amber-400 text-[11px] font-semibold">${row.Confidence || row.confidence || '0.0'}</td>
-              <td class="py-3 px-4 font-mono text-sky-400 text-[11px]">${row.Waktu_Inferensi_ms || row.inference_time_ms || '0'} ms</td>
+              <td class="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 text-[11px] truncate max-w-[120px]">${row.Kelas_Terdeteksi || row.detected_classes || '-'}</td>
+              <td class="py-3 px-4 font-mono text-amber-600 dark:text-amber-400 text-[11px] font-semibold">${row.Confidence || row.confidence || '0.0'}</td>
+              <td class="py-3 px-4 font-mono text-sky-600 dark:text-sky-400 text-[11px]">${row.Waktu_Inferensi_ms || row.inference_time_ms || '0'} ms</td>
               <td class="py-3 px-4">${statusBadge}</td>
               <td class="py-3 px-4 text-center">
                 <div class="flex items-center justify-center gap-1.5">
                   <button type="button" 
-                          class="p-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-500" 
+                          class="p-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-500" 
                           onclick="openPhotoModal(${idx})" 
                           title="Lihat Pratinjau Foto" 
                           aria-label="Lihat Foto Nomor ${rowNo}">
                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                   </button>
                   <button type="button" 
-                          class="p-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-500" 
+                          class="p-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-500" 
                           onclick="deleteSingleLogOptimistic('${fileName}', '${rowNo}', '${rowId}')" 
                           title="Hapus Baris & Foto" 
                           aria-label="Hapus Baris Nomor ${rowNo}">
@@ -1470,8 +1507,8 @@
       const origHtml = btn.innerHTML;
       btn.innerHTML = `
         <div class="flex items-center gap-2">
-          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-sky-400"></i>
-          <span class="text-xs text-sky-400 font-semibold">Sedang Memproses AI...</span>
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-sky-500"></i>
+          <span class="text-xs text-sky-600 dark:text-sky-400 font-semibold">Sedang Memproses AI...</span>
         </div>
       `;
       btn.disabled = true;
@@ -1506,14 +1543,14 @@
       ['dragenter', 'dragover'].forEach(name => {
         dropZone.addEventListener(name, (e) => {
           e.preventDefault();
-          dropZone.classList.add('border-sky-500', 'bg-sky-500/10');
+          dropZone.classList.add('border-sky-500', 'bg-sky-50', 'dark:bg-sky-500/10');
         });
       });
 
       ['dragleave', 'drop'].forEach(name => {
         dropZone.addEventListener(name, (e) => {
           e.preventDefault();
-          dropZone.classList.remove('border-sky-500', 'bg-sky-500/10');
+          dropZone.classList.remove('border-sky-500', 'bg-sky-50', 'dark:bg-sky-500/10');
         });
       });
 
@@ -1555,7 +1592,7 @@
       dropZone.removeAttribute('aria-invalid');
 
       statusEl.innerHTML = `
-        <span class="text-sky-400 flex items-center gap-2">
+        <span class="text-sky-600 dark:text-sky-400 flex items-center gap-2">
           <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
           <span>Mengunggah &amp; menganalisis citra dengan YOLOv8...</span>
         </span>
@@ -1568,7 +1605,7 @@
       try {
         const data = await apiService.detect(formData);
         statusEl.innerHTML = `
-          <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+          <span class="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
             <i data-lucide="check-circle" class="w-4 h-4"></i>
             <span>Selesai: ${data.category.toUpperCase()} (Relay: ${data.lamp_action}, Waktu: ${data.inference_time_ms.toFixed(1)} ms)</span>
           </span>
@@ -1576,7 +1613,7 @@
         refreshIcons();
         await Promise.all([fetchStatus(), loadLogsTable()]);
       } catch (err) {
-        statusEl.innerHTML = `<span class="text-rose-400 flex items-center gap-1"><i data-lucide="x-circle" class="w-4 h-4"></i> Gagal: ${err.message}</span>`;
+        statusEl.innerHTML = `<span class="text-rose-600 dark:text-rose-400 flex items-center gap-1"><i data-lucide="x-circle" class="w-4 h-4"></i> Gagal: ${err.message}</span>`;
         refreshIcons();
       }
     }
@@ -1652,11 +1689,11 @@
       if (placeholder) {
         placeholder.classList.remove('hidden');
         placeholder.innerHTML = `
-          <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-400 mx-auto">
+          <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto">
             <i data-lucide="camera-off" class="w-7 h-7"></i>
           </div>
-          <h4 class="text-sm font-bold text-white">Kamera Laptop Belum Diaktifkan</h4>
-          <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white">Kamera Laptop Belum Diaktifkan</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
             Klik tombol <strong>"Buka Kamera Laptop"</strong> di bawah untuk menyalakan webcam browser Anda dan menjepret frame uji respons AI.
           </p>
           <button type="button" 
@@ -1744,7 +1781,7 @@
           bannerRelay.className = 'px-2 py-0.5 rounded bg-emerald-500 text-white font-bold text-[10px] animate-pulse';
           bannerRelay.textContent = 'RELAY ON';
         } else {
-          bannerRelay.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
+          bannerRelay.className = 'px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[10px]';
           bannerRelay.textContent = 'RELAY OFF';
         }
       }
@@ -1789,11 +1826,38 @@
     });
 
     // =========================================================================
-    // 11. CHART.JS INITIALIZATION & UPDATES
+    // 11. CHART.JS INITIALIZATION & UPDATES (Theme Aware)
     // =========================================================================
+    function getChartThemeColors() {
+      const isDark = document.documentElement.classList.contains('dark');
+      return {
+        textColor: isDark ? '#cbd5e1' : '#475569',
+        gridColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)',
+        borderColor: isDark ? '#0f172a' : '#ffffff'
+      };
+    }
+
+    function updateChartsTheme() {
+      const theme = getChartThemeColors();
+      if (categoryChartInstance) {
+        categoryChartInstance.options.plugins.legend.labels.color = theme.textColor;
+        categoryChartInstance.data.datasets[0].borderColor = theme.borderColor;
+        categoryChartInstance.update();
+      }
+      if (latencyChartInstance) {
+        latencyChartInstance.options.plugins.legend.labels.color = theme.textColor;
+        latencyChartInstance.options.scales.x.ticks.color = theme.textColor;
+        latencyChartInstance.options.scales.x.grid.color = theme.gridColor;
+        latencyChartInstance.options.scales.y.ticks.color = theme.textColor;
+        latencyChartInstance.options.scales.y.grid.color = theme.gridColor;
+        latencyChartInstance.update();
+      }
+    }
+
     function initCharts() {
       const ctxCat = document.getElementById('categoryChart');
       const ctxLat = document.getElementById('latencyChart');
+      const theme = getChartThemeColors();
 
       if (ctxCat) {
         categoryChartInstance = new Chart(ctxCat, {
@@ -1802,9 +1866,9 @@
             labels: ['Manusia', 'Hewan', 'Kendaraan', 'Kosong'],
             datasets: [{
               data: [1, 0, 0, 0],
-              backgroundColor: ['#10b981', '#f59e0b', '#0284c7', '#64748b'],
+              backgroundColor: ['#10b981', '#f59e0b', '#0284c7', '#94a3b8'],
               borderWidth: 2,
-              borderColor: '#0f172a'
+              borderColor: theme.borderColor
             }]
           },
           options: {
@@ -1813,7 +1877,7 @@
             plugins: {
               legend: {
                 position: 'bottom',
-                labels: { color: '#cbd5e1', font: { size: 11, family: '"Plus Jakarta Sans"' } }
+                labels: { color: theme.textColor, font: { size: 11, family: '"Plus Jakarta Sans"' } }
               }
             }
           }
@@ -1828,7 +1892,7 @@
             datasets: [{
               label: 'Waktu Inferensi Rata-Rata (ms)',
               data: [130, 125, 140, 110],
-              backgroundColor: ['#34d399', '#fbbf24', '#38bdf8', '#94a3b8'],
+              backgroundColor: ['#34d399', '#fbbf24', '#38bdf8', '#cbd5e1'],
               borderRadius: 6
             }]
           },
@@ -1837,19 +1901,19 @@
             maintainAspectRatio: false,
             scales: {
               x: {
-                ticks: { color: '#94a3b8', font: { size: 10 } },
-                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                ticks: { color: theme.textColor, font: { size: 10 } },
+                grid: { color: theme.gridColor }
               },
               y: {
                 beginAtZero: true,
-                title: { display: true, text: 'Milidetik (ms)', color: '#38bdf8', font: { size: 10 } },
-                ticks: { color: '#94a3b8', font: { size: 10 } },
-                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                title: { display: true, text: 'Milidetik (ms)', color: '#0284c7', font: { size: 10 } },
+                ticks: { color: theme.textColor, font: { size: 10 } },
+                grid: { color: theme.gridColor }
               }
             },
             plugins: {
               legend: {
-                labels: { color: '#cbd5e1', font: { size: 11 } }
+                labels: { color: theme.textColor, font: { size: 11 } }
               }
             }
           }

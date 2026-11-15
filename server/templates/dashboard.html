@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="dark">
+<html lang="id" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,608 +11,354 @@
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Bootstrap 5.3 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons 1.11 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+              950: '#082f49',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
 
   <style>
-    :root, [data-bs-theme="dark"] {
-      --sidebar-width: 270px;
-      --sidebar-bg: #0f172a;
-      --sidebar-hover: #1e293b;
-      --sidebar-active: #0284c7;
-      --sidebar-border: rgba(255, 255, 255, 0.12);
-      
-      --body-bg: #090d16;
-      --card-bg: #111827;
-      --border-color: rgba(255, 255, 255, 0.12);
-      --border-focus: #38bdf8;
-      
-      --text-main: #ffffff;
-      --text-body: #e2e8f0;
-      --text-muted: #cbd5e1;
-      --bs-body-color: #ffffff;
-      --bs-body-bg: #090d16;
-      
-      --primary: #38bdf8;
-      --primary-light: rgba(56, 189, 248, 0.15);
-      --success: #34d399;
-      --success-light: rgba(52, 211, 153, 0.15);
-      --warning: #fbbf24;
-      --warning-light: rgba(251, 191, 36, 0.15);
-      --danger: #f87171;
-      --danger-light: rgba(248, 113, 113, 0.15);
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      background-color: var(--body-bg);
-      color: #ffffff !important;
-      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      font-size: 0.9rem;
-      min-height: 100vh;
-      margin: 0;
-      padding: 0;
-      line-height: 1.6;
+    ::-webkit-scrollbar-track {
+      background: #090d16;
     }
-
-    .font-mono {
-      font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
-    }
-
-    /* Force all text elements to have crisp, high-contrast colors */
-    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
-      color: #ffffff !important;
-      font-weight: 700;
-    }
-
-    p, span, div, li, td, th {
-      color: inherit;
-    }
-
-    .text-muted {
-      color: #cbd5e1 !important; /* Brighter, high-contrast slate */
-    }
-
-    .text-secondary {
-      color: #e2e8f0 !important;
-    }
-
-    /* =========================================================================
-       SIDEBAR
-       ========================================================================= */
-    .app-sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: var(--sidebar-width);
-      background-color: var(--sidebar-bg);
-      z-index: 1045;
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--sidebar-border);
-      transition: transform 0.25s ease;
-      overflow-y: auto;
-    }
-
-    .sidebar-header {
-      padding: 22px 20px;
-      border-bottom: 1px solid var(--sidebar-border);
-    }
-
-    .brand-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: #ffffff !important;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
-
-    .researcher-card {
-      padding: 16px 20px;
-      background: rgba(255, 255, 255, 0.04);
-      border-bottom: 1px solid var(--sidebar-border);
-    }
-
-    .sidebar-nav {
-      padding: 16px 12px;
-      flex-grow: 1;
-    }
-
-    .nav-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #94a3b8 !important;
-      padding: 10px 14px 6px;
-    }
-
-    .sidebar-nav a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      color: #cbd5e1 !important;
-      font-size: 0.88rem;
-      font-weight: 500;
-      text-decoration: none;
-      border-radius: 8px;
-      margin-bottom: 3px;
-      transition: all 0.2s ease;
-    }
-
-    .sidebar-nav a:hover {
-      background: var(--sidebar-hover);
-      color: #ffffff !important;
-    }
-
-    .sidebar-nav a.active {
-      background: var(--sidebar-active);
-      color: #ffffff !important;
-      font-weight: 600;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
-    }
-
-    .sidebar-nav a i {
-      font-size: 1.15rem;
-      width: 22px;
-      text-align: center;
-    }
-
-    .sidebar-diag {
-      padding: 14px 16px;
-      margin: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--sidebar-border);
-      border-radius: 10px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
-
-    .sidebar-footer {
-      padding: 14px 18px;
-      border-top: 1px solid var(--sidebar-border);
-      font-size: 0.76rem;
-      color: #94a3b8;
-      background: rgba(0, 0, 0, 0.25);
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 1040;
-    }
-
-    /* =========================================================================
-       MAIN WRAPPER & TOP NAVBAR
-       ========================================================================= */
-    .main-wrapper {
-      margin-left: var(--sidebar-width);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      transition: margin-left 0.25s ease;
-    }
-
-    .top-navbar {
-      background: #0f172a;
-      border-bottom: 1px solid var(--border-color);
-      padding: 14px 28px;
-      position: sticky;
-      top: 0;
-      z-index: 1020;
-    }
-
-    .status-dot-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 10px #10b981;
-      display: inline-block;
-      margin-right: 6px;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-
-    /* Card Styling */
-    .admin-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-      margin-bottom: 24px;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .card-header-clean {
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--border-color);
-      background: #111827;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-title-clean {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #ffffff !important;
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* KPI Metric Cards */
-    .kpi-card {
-      padding: 22px;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      background: #111827;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      height: 100%;
-    }
-
-    .kpi-icon-box {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.7rem;
-      flex-shrink: 0;
-    }
-
-    .kpi-relay-on {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .kpi-relay-off {
-      background: rgba(255, 255, 255, 0.05);
-      color: #94a3b8;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    /* Lamp Visual Indicator */
-    .lamp-glow-box {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .lamp-glow-on {
-      background: #fbbf24;
-      box-shadow: 0 0 14px #fbbf24, 0 0 26px #f59e0b;
-    }
-
-    .lamp-glow-off {
-      background: #64748b;
-    }
-
-    /* Drag and Drop Zone */
-    .drop-zone {
-      border: 2px dashed rgba(56, 189, 248, 0.4);
-      border-radius: 14px;
-      padding: 32px 20px;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.03);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--primary);
-      background: rgba(56, 189, 248, 0.08);
-    }
-
-    /* Table */
-    .custom-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 0.88rem;
-    }
-
-    .custom-table th {
+    ::-webkit-scrollbar-thumb {
       background: #1e293b;
-      color: #93c5fd !important;
-      font-weight: 700;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-color);
-      white-space: nowrap;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
     }
 
-    .custom-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      vertical-align: middle;
-      color: #f1f5f9 !important;
+    /* Glow utilities */
+    .glow-cyan {
+      box-shadow: 0 0 25px -5px rgba(56, 189, 248, 0.25);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 25px -5px rgba(52, 211, 153, 0.3);
+    }
+    .glow-amber {
+      box-shadow: 0 0 25px -5px rgba(251, 191, 36, 0.3);
     }
 
-    .custom-table tr:hover td {
-      background: rgba(255, 255, 255, 0.04);
+    /* Thumbnail interactive styling */
+    .table-thumb {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
-    /* Thumbnail in Table */
-    .log-thumbnail-box {
-      width: 52px;
-      height: 38px;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #0f172a;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .log-thumbnail-box:hover {
+    .table-thumb:hover {
       transform: scale(1.12);
       border-color: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
-    }
-
-    .log-thumbnail-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Form Controls */
-    .form-control {
-      background-color: #1e293b !important;
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.2) !important;
-    }
-
-    .form-control:focus {
-      border-color: var(--primary) !important;
-      box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25) !important;
-    }
-
-    .form-control::placeholder {
-      color: #94a3b8 !important;
-    }
-
-    /* Responsive */
-    @media (max-width: 991px) {
-      .app-sidebar {
-        transform: translateX(-100%);
-      }
-      .app-sidebar.show {
-        transform: translateX(0);
-      }
-      .sidebar-backdrop.show {
-        display: block;
-      }
-      .main-wrapper {
-        margin-left: 0;
-      }
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
     }
   </style>
 </head>
-<body>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex selection:bg-sky-500 selection:text-white">
 
-  <!-- Mobile Drawer Backdrop -->
-  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+  <!-- Mobile Backdrop Overlay -->
+  <div id="sidebarBackdrop" 
+       class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden md:hidden transition-opacity duration-300" 
+       onclick="toggleSidebar()" 
+       aria-hidden="true"></div>
 
   <!-- =========================================================================
-       SIDEBAR
+       SIDEBAR NAVIGATION (Desktop Fixed + Mobile Slide-Over Drawer)
        ========================================================================= -->
-  <aside class="app-sidebar" id="appSidebar">
-    <!-- Header -->
-    <div class="sidebar-header">
-      <div class="d-flex align-items-center justify-content-between">
-        <a href="/" class="d-flex align-items-center gap-2 text-decoration-none">
-          <span class="fs-4">💡</span>
+  <aside id="appSidebar" 
+         class="fixed top-0 bottom-0 left-0 z-50 w-72 bg-slate-900 border-r border-slate-800 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none"
+         aria-label="Sidebar Dashboard">
+    
+    <!-- Top Part -->
+    <div class="p-5 flex flex-col gap-6 overflow-y-auto">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg p-1" aria-label="Kembali ke Beranda">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+            <i data-lucide="lightbulb" class="w-5 h-5 text-amber-300"></i>
+          </div>
           <div>
-            <div class="brand-title">SmartLamp AI</div>
-            <div class="small font-mono text-info" style="font-size: 0.72rem;">YOLOv8 &bull; ESP32-S3</div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-white text-base tracking-tight">Smart<span class="text-sky-400">Lamp</span></span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20 font-bold">AI</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400">YOLOv8 &bull; ESP32-S3</div>
           </div>
         </a>
-        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-mono" style="font-size: 0.65rem;">v1.0</span>
+
+        <!-- Mobile Close Button -->
+        <button type="button" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" onclick="toggleSidebar()" aria-label="Tutup Menu">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
+
+      <!-- Researcher Identity Badge Card -->
+      <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/80">
+        <div class="flex items-center gap-2.5 mb-1.5">
+          <div class="w-7 h-7 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </div>
+          <span class="text-sm font-bold text-white tracking-wide">Ikhsan Wahyudi</span>
+        </div>
+        <div class="font-mono text-xs text-amber-400 font-semibold mb-1">NPM: 235520110043</div>
+        <div class="text-[11px] text-slate-400 leading-tight">Informatika &bull; Universitas Almuslim</div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1 text-sm font-medium" aria-label="Menu Dashboard">
+        <div class="text-[10px] font-mono uppercase text-slate-400 font-bold tracking-wider px-3 mb-2">Navigasi Utama</div>
+
+        <a href="#overview" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group active-nav" onclick="handleNavClick(this)">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform"></i>
+          <span>Ringkasan Sistem</span>
+        </a>
+
+        <a href="#live-monitor" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="monitor" class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"></i>
+          <span>Live Monitor &amp; Relay</span>
+        </a>
+
+        <a href="#webcam-lab" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="camera" class="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform"></i>
+          <span>Kamera Laptop (Webcam)</span>
+        </a>
+
+        <a href="#test-lab" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform"></i>
+          <span>Test Lab Mandiri</span>
+        </a>
+
+        <a href="#analisis" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="pie-chart" class="w-4 h-4 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+          <span>Grafik &amp; Analisis</span>
+        </a>
+
+        <a href="#log-pengujian" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="table" class="w-4 h-4 text-teal-400 group-hover:scale-110 transition-transform"></i>
+          <span>Rekap Data Uji (CSV)</span>
+        </a>
+
+        <a href="#hardware-info" class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all group" onclick="handleNavClick(this)">
+          <i data-lucide="cpu" class="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform"></i>
+          <span>Spesifikasi Hardware</span>
+        </a>
+
+        <div class="pt-3 border-t border-slate-800/80">
+          <a href="/" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-sky-400 hover:text-sky-300 hover:bg-slate-800/50 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Kembali ke Beranda</span>
+          </a>
+        </div>
+      </nav>
+
     </div>
 
-    <!-- Researcher Profile Card -->
-    <div class="researcher-card">
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <i class="bi bi-person-fill text-info"></i>
-        <span class="text-white fw-bold" style="font-size: 0.88rem;">Ikhsan Wahyudi</span>
+    <!-- Bottom Diagnostics & Status -->
+    <div class="p-4 border-t border-slate-800 bg-slate-950/60 space-y-3">
+      
+      <!-- Diagnostic Box -->
+      <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Status Server:</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold text-[10px]">ONLINE</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Target Host:</span>
+          <span class="text-sky-400 truncate max-w-[110px]" title="ikhsan.mhsfikom.my.id">mhsfikom.my.id</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Model AI:</span>
+          <span class="text-amber-400 font-bold" id="side-model-type">yolov8n.pt</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Thread BLAS:</span>
+          <span class="text-emerald-400 font-bold">1 (Safe NPROC)</span>
+        </div>
       </div>
-      <div class="font-mono text-warning" style="font-size: 0.76rem;">NPM: 235520110043</div>
-      <div class="text-white small" style="font-size: 0.74rem; opacity: 0.85;">Informatika Universitas Almuslim</div>
+
+      <!-- Real-time Clock & Copyright -->
+      <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+        <span>&copy; 2026 Ikhsan W.</span>
+        <span class="text-sky-400 font-bold" id="clock-sidebar">--:--:--</span>
+      </div>
+
     </div>
 
-    <!-- Navigation Menu -->
-    <div class="sidebar-nav">
-      <div class="nav-label">Navigasi Utama</div>
-      <a href="#overview" class="active" onclick="handleNavClick(this)">
-        <i class="bi bi-grid-1x2-fill"></i>
-        <span>Overview &amp; Live Feed</span>
-      </a>
-      <a href="#webcam-lab" onclick="handleNavClick(this)">
-        <i class="bi bi-camera-video-fill text-info"></i>
-        <span>Uji Kamera Laptop (Webcam)</span>
-      </a>
-      <a href="#test-lab" onclick="handleNavClick(this)">
-        <i class="bi bi-flask-fill text-warning"></i>
-        <span>Test Lab &amp; Sampel Foto</span>
-      </a>
-      <a href="#analisis" onclick="handleNavClick(this)">
-        <i class="bi bi-graph-up"></i>
-        <span>Metrik &amp; Grafik Analisis</span>
-      </a>
-      <a href="#log-pengujian" onclick="handleNavClick(this)">
-        <i class="bi bi-table"></i>
-        <span>Log Pengujian Bab V</span>
-      </a>
-      <a href="#hardware-info" onclick="handleNavClick(this)">
-        <i class="bi bi-cpu-fill"></i>
-        <span>Spesifikasi Hardware</span>
-      </a>
-
-      <div class="nav-label mt-3">Tautan Eksternal</div>
-      <a href="/" class="text-info fw-semibold">
-        <i class="bi bi-box-arrow-left"></i>
-        <span>Kembali ke Landing Page</span>
-      </a>
-    </div>
-
-    <!-- Sidebar Diagnostics Box -->
-    <div class="sidebar-diag">
-      <div class="fw-bold text-white mb-2 d-flex align-items-center justify-content-between">
-        <span>Status Peladen</span>
-        <span class="badge bg-success font-mono" style="font-size: 0.65rem;">ONLINE</span>
-      </div>
-      <div class="d-flex justify-content-between mb-1">
-        <span class="text-white" style="opacity: 0.8;">Target Host:</span>
-        <span class="font-mono text-info text-truncate" style="max-width: 130px;">ikhsan.mhsfikom.my.id</span>
-      </div>
-      <div class="d-flex justify-content-between mb-1">
-        <span class="text-white" style="opacity: 0.8;">Model AI:</span>
-        <span class="font-mono text-warning" id="side-model-type">yolov8n.pt</span>
-      </div>
-      <div class="d-flex justify-content-between">
-        <span class="text-white" style="opacity: 0.8;">Thread BLAS:</span>
-        <span class="font-mono text-success">1 (NPROC Safe)</span>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="sidebar-footer d-flex justify-content-between align-items-center">
-      <span class="text-white small">&copy; 2026 Ikhsan Wahyudi</span>
-      <span class="font-mono text-info fw-bold" id="clock-sidebar">--:--:--</span>
-    </div>
   </aside>
 
   <!-- =========================================================================
        MAIN CONTENT WRAPPER
        ========================================================================= -->
-  <div class="main-wrapper">
+  <div class="flex-1 min-h-screen bg-slate-950 flex flex-col md:pl-72 transition-all">
     
-    <!-- Top Navbar -->
-    <header class="top-navbar d-flex align-items-center justify-content-between">
-      <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" onclick="toggleSidebar()">
-          <i class="bi bi-list fs-5 text-white"></i>
+    <!-- Top Sticky Navbar -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+      
+      <div class="flex items-center gap-3">
+        <!-- Mobile Sidebar Hamburger -->
+        <button type="button" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" onclick="toggleSidebar()" aria-label="Buka Sidebar">
+          <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
+
         <div>
-          <h6 class="mb-0 fw-bold text-white">Dashboard Sistem Kendali Lampu Pintar</h6>
-          <div class="small font-mono text-info" style="font-size: 0.74rem;">
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">Dashboard Sistem Kendali Lampu Pintar</h1>
+          <div class="text-xs font-mono text-sky-400 hidden sm:block">
             Implementasi YOLOv8 &bull; ESP32-S3-CAM &bull; Subdomain: ikhsan.mhsfikom.my.id
           </div>
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-success-subtle text-success border border-success-subtle d-none d-md-inline-flex align-items-center py-2 px-3">
-          <span class="status-dot-pulse"></span>
+      <!-- Header Action Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        
+        <!-- Cloud Online Pill -->
+        <div class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>Peladen Cloud Aktif</span>
-        </span>
+        </div>
 
-        <button class="btn btn-sm btn-outline-secondary text-white" onclick="fetchStatus(); loadLogsTable();" title="Segarkan Data">
-          <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Refresh</span>
+        <!-- Refresh Button -->
+        <button type="button" 
+                id="btnHeaderRefresh"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-200 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 active:scale-95" 
+                onclick="manualRefreshAll()" 
+                title="Segarkan Data Real-Time">
+          <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span class="hidden sm:inline">Refresh</span>
         </button>
 
-        <a href="/api/export-csv" class="btn btn-sm btn-success d-flex align-items-center gap-1">
-          <i class="bi bi-file-earmark-excel"></i>
-          <span class="d-none d-sm-inline">Ekspor CSV Bab V</span>
+        <!-- Export CSV Button -->
+        <a href="/api/export-csv" 
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 active:scale-95" 
+           title="Unduh Rekapitulasi Data Log untuk Lampiran Bab V">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ekspor CSV Bab V</span>
         </a>
+
       </div>
     </header>
 
+    <!-- Error Banner (4 UI States: Error Fallback) -->
+    <div id="globalErrorBanner" class="hidden mx-4 sm:mx-8 mt-4 p-4 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-center justify-between gap-4 shadow-lg">
+      <div class="flex items-center gap-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 shrink-0"></i>
+        <span id="globalErrorMessage">Gagal terhubung dengan peladen API backend. Silakan periksa jaringan Anda.</span>
+      </div>
+      <button type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0 transition-colors" onclick="manualRefreshAll()">
+        Coba Lagi
+      </button>
+    </div>
+
     <!-- Main Content Body -->
-    <main class="p-4">
+    <main class="p-4 sm:p-6 lg:p-8 space-y-8 flex-grow">
 
       <!-- =====================================================================
-           SECTION 1: OVERVIEW & KPI METRIC CARDS
+           SECTION 1: OVERVIEW & KPI METRIC CARDS (With Skeletons)
            ===================================================================== -->
-      <section id="overview" class="content-section mb-4">
-        <div class="row g-3">
+      <section id="overview" class="space-y-4">
+        
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-mono uppercase tracking-wider font-bold text-slate-400 flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+            <span>Metrik Utama &amp; Status Aktuator</span>
+          </h2>
+          <span class="text-xs font-mono text-slate-500" id="kpi-total-tests">Total Uji: 0 kali</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           
           <!-- Card 1: Status Relay Lampu -->
-          <div class="col-xl-3 col-md-6">
-            <div class="kpi-card" id="kpi-card-relay">
-              <div class="kpi-icon-box kpi-relay-off" id="kpi-relay-icon">
-                <i class="bi bi-lightbulb-fill"></i>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 relative overflow-hidden transition-all glow-card" id="kpi-card-relay">
+            <div class="flex items-center gap-4">
+              <div id="kpi-relay-icon" class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 shrink-0">
+                <i data-lucide="lightbulb" class="w-7 h-7"></i>
               </div>
-              <div>
-                <div class="small text-white fw-semibold" style="opacity: 0.85;">STATUS RELAY LAMPU</div>
-                <div class="d-flex align-items-center gap-2 mt-1">
-                  <span class="fs-4 fw-bold text-white" id="kpi-relay-text">RELAY OFF</span>
-                  <span class="lamp-glow-box lamp-glow-off" id="kpi-lamp-dot"></span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">STATUS RELAY LAMPU</div>
+                <div class="flex items-center gap-2 mt-1">
+                  <span class="text-xl sm:text-2xl font-extrabold text-white" id="kpi-relay-text">RELAY OFF</span>
+                  <span class="w-3 h-3 rounded-full bg-slate-600 inline-block" id="kpi-lamp-dot"></span>
                 </div>
-                <div class="small font-mono text-info mt-1" style="font-size: 0.76rem;" id="kpi-relay-pin">GPIO 14 (Active LOW)</div>
+                <div class="text-[11px] font-mono text-sky-400 mt-1" id="kpi-relay-pin">GPIO 14 (Active LOW)</div>
               </div>
             </div>
           </div>
 
           <!-- Card 2: Kategori Objek Terakhir -->
-          <div class="col-xl-3 col-md-6">
-            <div class="kpi-card">
-              <div class="kpi-icon-box" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
-                <i class="bi bi-person-bounding-box"></i>
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 transition-all glow-card">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
+                <i data-lucide="scan-face" class="w-7 h-7"></i>
               </div>
-              <div>
-                <div class="small text-white fw-semibold" style="opacity: 0.85;">KATEGORI TERAKHIR</div>
-                <div class="fs-4 fw-bold text-info mt-1 text-uppercase" id="kpi-category">-</div>
-                <div class="small text-white font-mono mt-1" style="font-size: 0.76rem; opacity: 0.8;" id="kpi-classes">Menunggu input citra</div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">KATEGORI TERAKHIR</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-1 uppercase truncate" id="kpi-category">-</div>
+                <div class="text-[11px] font-mono text-slate-400 mt-1 truncate" id="kpi-classes">Menunggu citra</div>
               </div>
             </div>
           </div>
 
-          <!-- Card 3: Confidence Score -->
-          <div class="col-xl-3 col-md-6">
-            <div class="kpi-card">
-              <div class="kpi-icon-box" style="background: rgba(52, 211, 153, 0.15); color: #34d399;">
-                <i class="bi bi-shield-check"></i>
+          <!-- Card 3: Tingkat Kepercayaan (Confidence) -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 transition-all glow-card">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
               </div>
-              <div class="w-100">
-                <div class="small text-white fw-semibold" style="opacity: 0.85;">TINGKAT KEPERCAYAAN</div>
-                <div class="fs-4 fw-bold text-success mt-1" id="kpi-confidence">0.0%</div>
-                <div class="progress mt-2" style="height: 6px; background-color: #1e293b;">
-                  <div class="progress-bar bg-success" id="kpi-confidence-bar" style="width: 0%"></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">TINGKAT KEPERCAYAAN</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1" id="kpi-confidence">0.0%</div>
+                <div class="w-full bg-slate-800 rounded-full h-1.5 mt-2 overflow-hidden">
+                  <div class="bg-emerald-400 h-1.5 rounded-full transition-all duration-500" id="kpi-confidence-bar" style="width: 0%"></div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Card 4: Waktu Inferensi AI -->
-          <div class="col-xl-3 col-md-6">
-            <div class="kpi-card">
-              <div class="kpi-icon-box" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24;">
-                <i class="bi bi-stopwatch-fill"></i>
+          <!-- Card 4: Waktu Inferensi AI (Latency) -->
+          <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 transition-all glow-card">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                <i data-lucide="zap" class="w-7 h-7"></i>
               </div>
-              <div>
-                <div class="small text-white fw-semibold" style="opacity: 0.85;">WAKTU INFERENSI</div>
-                <div class="fs-4 fw-bold text-warning mt-1" id="kpi-inference-time">0.0 ms</div>
-                <div class="small text-white font-mono mt-1" style="font-size: 0.76rem; opacity: 0.8;" id="kpi-total-tests">Total Uji: 0 kali</div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">WAKTU INFERENSI AI</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-indigo-400 mt-1" id="kpi-inference-time">0.0 ms</div>
+                <div class="text-[11px] font-mono text-slate-400 mt-1">Standar Skripsi: &lt; 300 ms</div>
               </div>
             </div>
           </div>
@@ -621,731 +367,945 @@
       </section>
 
       <!-- =====================================================================
-           SECTION 2: LIVE DETECTION VIEW & DECISION ENGINE
+           SECTION 2: LIVE MONITOR & KEPUTUSAN SISTEM (Zero CLS)
            ===================================================================== -->
-      <section class="mb-4">
-        <div class="row g-4">
+      <section id="live-monitor" class="space-y-4">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
-          <!-- Sisi Kiri: Foto Deteksi Terakhir -->
-          <div class="col-lg-7">
-            <div class="admin-card h-100">
-              <div class="card-header-clean">
-                <h6 class="card-title-clean">
-                  <i class="bi bi-camera-video-fill text-info"></i>
-                  <span>Pratinjau Citra Deteksi Terakhir</span>
-                </h6>
-                <div class="d-flex align-items-center gap-2">
-                  <span class="badge bg-secondary-subtle text-light font-mono" id="detect-time-stamp">--:--:--</span>
-                  <button class="btn btn-sm btn-outline-secondary text-white" onclick="refreshImageManual()" title="Refresh Gambar">
-                    <i class="bi bi-arrow-repeat"></i>
-                  </button>
+          <!-- Left: Frame Citra Terakhir (Fixed Aspect Ratio: aspect-video) -->
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <i data-lucide="eye" class="w-4 h-4 text-sky-400"></i>
+                <h3 class="text-sm font-bold text-white">Citra Terakhir dengan Bounding Box YOLOv8</h3>
+              </div>
+              <button type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors" onclick="refreshImageManual()" title="Segarkan Gambar">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Zero CLS: aspect-video container -->
+            <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center group">
+              <img id="live-detection-img" 
+                   src="/static/latest_detection.jpg" 
+                   alt="Hasil Inferensi YOLOv8 Terkini" 
+                   fetchpriority="high"
+                   class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-102"
+                   onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'640\' height=\'480\' fill=\'%230b1120\'><rect width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%2394a3b8\' font-size=\'16\' font-family=\'sans-serif\'>Menunggu Citra dari ESP32 atau Uji Lab...</text></svg>';">
+              
+              <!-- Floating Metadata Pill Overlay -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between p-2.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-slate-800 text-xs font-mono">
+                <span class="text-slate-300 truncate max-w-[200px]" id="img-overlay-name">File: -</span>
+                <div class="flex items-center gap-2">
+                  <span id="img-overlay-action" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">OFF</span>
+                  <span class="text-sky-400" id="detect-time-stamp">--:--:--</span>
                 </div>
               </div>
+            </div>
+
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>Resolusi: VGA (640&times;480 piksel)</span>
+              <span class="font-mono text-sky-400">Deteksi Otomatis Real-Time</span>
+            </div>
+
+          </div>
+
+          <!-- Right: Detail Keputusan Relay & Parameter Teknis -->
+          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+            
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+              <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i>
+              <h3 class="text-sm font-bold text-white">Logika Keputusan &amp; Parameter Aktuator</h3>
+            </div>
+
+            <!-- Decision Box Highlight -->
+            <div id="decision-box" class="p-4 rounded-xl bg-slate-950 border border-slate-800 transition-all space-y-1.5">
+              <div class="text-xs font-mono uppercase text-slate-400 font-semibold">STATUS KEPUTUSAN RELAY</div>
+              <div class="text-lg font-extrabold text-white flex items-center gap-2" id="decision-title">
+                RELAY OFF (LAMPU PADAM)
+              </div>
+              <p class="text-xs text-slate-400 leading-relaxed" id="decision-desc">
+                Tidak terdeteksi manusia atau kendaraan. Lampu tetap padam untuk menghemat energi listrik.
+              </p>
+            </div>
+
+            <!-- Technical Parameter List -->
+            <div class="space-y-2.5 text-xs">
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+                <span class="text-slate-400">Pin Relay Aktuator</span>
+                <span class="font-mono text-white font-bold">GPIO 14 (Active LOW)</span>
+              </div>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+                <span class="text-slate-400">Durasi Nyala Dasar</span>
+                <span class="font-mono text-sky-400 font-bold">10 Detik (Timer Software)</span>
+              </div>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+                <span class="text-slate-400">Ambang Batas Kepercayaan</span>
+                <span class="font-mono text-amber-400 font-bold">Confidence &ge; 50%</span>
+              </div>
+              <div class="flex justify-between p-2.5 rounded-lg bg-slate-950/60 border border-slate-800/80">
+                <span class="text-slate-400">Model Komputasi Vision</span>
+                <span class="font-mono text-emerald-400 font-bold">YOLOv8 Nano (PyTorch CPU)</span>
+              </div>
+            </div>
+
+            <!-- Detected Classes Badges Container -->
+            <div>
+              <div class="text-xs text-slate-400 mb-2">Daftar Objek Teridentifikasi:</div>
+              <div id="detected-objects-list" class="flex flex-wrap gap-1.5">
+                <span class="text-xs text-slate-500 italic">Tidak ada objek teridentifikasi.</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           SECTION 3: LABORATORIUM PENGUJIAN (Webcam Simulator & Upload Lab)
+           ===================================================================== -->
+      <section id="webcam-lab" class="space-y-6">
+        
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+            <div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="video" class="w-5 h-5 text-sky-400"></i>
+                <h3 class="text-base font-bold text-white">Simulator Kamera Laptop (Pengujian Langsung)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Jalankan uji coba deteksi AI YOLOv8 langsung menggunakan webcam bawaan laptop Anda tanpa perangkat keras fisik.
+              </p>
+            </div>
+
+            <!-- Auto-scan indicator badge -->
+            <div id="scanIndicator" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span>Scanning Tiap 2 Detik...</span>
+            </div>
+          </div>
+
+          <!-- Video Frame Container (Fixed Aspect Ratio: aspect-video) -->
+          <div class="relative aspect-video w-full max-w-2xl mx-auto rounded-2xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center">
+            
+            <!-- Video Stream Element -->
+            <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+
+            <!-- Placeholder Screen when Camera is OFF -->
+            <div id="webcamPlaceholder" class="p-6 text-center space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-400 mx-auto">
+                <i data-lucide="camera-off" class="w-7 h-7"></i>
+              </div>
+              <h4 class="text-sm font-bold text-white">Kamera Laptop Belum Diaktifkan</h4>
+              <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+                Klik tombol <strong>"Buka Kamera Laptop"</strong> di bawah untuk menyalakan webcam browser Anda dan menjepret frame uji respons AI.
+              </p>
+              <button type="button" 
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                      onclick="startWebcam()">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Buka Kamera Laptop</span>
+              </button>
+            </div>
+
+            <!-- White Flash Overlay Simulation -->
+            <div id="flashOverlay" class="absolute inset-0 bg-white pointer-events-none opacity-0 transition-opacity duration-300 hidden"></div>
+
+          </div>
+
+          <!-- Real-Time Camera Telemetry Banner -->
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">Hasil Deteksi Kamera:</span>
+              <span id="webcamResultCategory" class="text-sky-400 font-bold uppercase">-</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">Respon Relay:</span>
+              <span id="webcamResultRelay" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">RELAY OFF</span>
+            </div>
+            <div class="text-slate-400" id="webcamResultMetrics">
+              Confidence: 0% &bull; Waktu: 0 ms
+            </div>
+          </div>
+
+          <!-- Camera Controls Button Strip -->
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" 
+                    id="btnCapture" 
+                    disabled 
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-md shadow-emerald-600/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" 
+                    onclick="captureWebcamFrame(true)">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Jepret Frame (Simulasi Trigger PIR)</span>
+            </button>
+
+            <button type="button" 
+                    id="btnAutoScan" 
+                    disabled 
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" 
+                    onclick="toggleAutoScan()">
+              <i data-lucide="repeat" class="w-4 h-4"></i>
+              <span id="autoScanText">Mulai Scan Otomatis (Tiap 2 Detik)</span>
+            </button>
+
+            <button type="button" 
+                    id="btnStopCam" 
+                    style="display: none;" 
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" 
+                    onclick="stopWebcam()">
+              <i data-lucide="video-off" class="w-4 h-4"></i>
+              <span>Matikan Kamera</span>
+            </button>
+          </div>
+
+          <div class="text-center text-[11px] text-slate-500 font-mono">
+            Tips: Tekan tombol <strong>[Spacebar]</strong> pada keyboard Anda saat kamera aktif untuk jepret cepat!
+          </div>
+
+        </div>
+
+        <!-- Sub-section B: Uji Coba Citra Mandiri & Skenario Sampel -->
+        <div id="test-lab" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+          
+          <div class="pb-4 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flask-conical" class="w-5 h-5 text-amber-400"></i>
+              <h3 class="text-base font-bold text-white">Uji Coba Citra Mandiri &amp; Skenario Sampel Bab V</h3>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Unggah foto uji dari komputer Anda atau pilih salah satu sampel skenario siap pakai di bawah.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Drag & Drop Upload Zone (Form Validation Compliant) -->
+            <div class="lg:col-span-6 space-y-3">
+              <label class="block text-xs font-semibold text-slate-300">Unggah Berkas Citra Uji (JPG / PNG):</label>
               
-              <div class="p-3 text-center bg-black position-relative" style="min-height: 380px; display: flex; align-items: center; justify-content: center;">
-                <img id="live-detection-img" src="/static/latest_detection.jpg" alt="Deteksi Terakhir" class="img-fluid rounded" style="max-height: 400px; object-fit: contain;" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'640\' height=\'480\' fill=\'%23080c16\'><rect width=\'100%25\' height=\'100%25\'/><text x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23cbd5e1\' font-size=\'18\' font-family=\'sans-serif\'>Belum ada citra yang dikirim ke server</text></svg>';">
+              <div id="dropZone" 
+                   class="border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-8 text-center bg-slate-950/50 hover:bg-sky-500/5 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
+                   onclick="document.getElementById('fileInput').click()">
+                <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400">
+                  <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                </div>
+                <div class="text-sm font-semibold text-white">Tarik &amp; Lepaskan berkas di sini</div>
+                <div class="text-xs text-slate-400">atau klik untuk memilih foto dari direktori laptop Anda</div>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg" class="hidden" onchange="handleFileSelect(event)">
+              </div>
+
+              <!-- Actionable Validation Error Message Display -->
+              <div id="uploadErrorMsg" class="hidden text-xs text-rose-400 flex items-center gap-1.5 mt-1">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="uploadErrorText">Format berkas tidak valid. Harap gunakan citra JPG atau PNG.</span>
+              </div>
+
+              <!-- Upload Status & Double Submit Spinner Indicator -->
+              <div id="uploadStatus" class="text-xs font-mono text-slate-400 min-h-[20px]"></div>
+            </div>
+
+            <!-- One-Click Sample Test Buttons -->
+            <div class="lg:col-span-6 space-y-3">
+              <label class="block text-xs font-semibold text-slate-300">Sampel Pengujian Cepat Skripsi (1-Klik):</label>
+              
+              <div class="grid grid-cols-1 gap-2.5">
                 
-                <!-- Overlay pill info -->
-                <div class="position-absolute bottom-0 start-0 m-3 p-2 rounded bg-dark bg-opacity-75 text-white small font-mono border border-secondary" style="font-size: 0.78rem;">
-                  <span id="img-overlay-name">File: -</span> &bull; 
-                  <span id="img-overlay-action" class="badge bg-secondary text-white">OFF</span>
-                </div>
-              </div>
-
-              <div class="p-3 bg-dark bg-opacity-50 border-top border-secondary border-opacity-25 small text-white d-flex justify-content-between align-items-center">
-                <div>
-                  <i class="bi bi-info-circle text-info me-1"></i> Resolusi kamera standar: <strong class="text-white">VGA 640x480 JPEG</strong>
-                </div>
-                <div class="font-mono text-warning" id="img-overlay-conf">Ambang Batas Conf: &ge; 0.50</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Sisi Kanan: Mesin Keputusan & Logika Relay -->
-          <div class="col-lg-5">
-            <div class="admin-card h-100">
-              <div class="card-header-clean">
-                <h6 class="card-title-clean">
-                  <i class="bi bi-cpu text-info"></i>
-                  <span>Logika Keputusan Relay (PRD Sub-bab 2.2)</span>
-                </h6>
-              </div>
-              
-              <div class="p-4">
-                <div class="mb-3">
-                  <label class="small text-white fw-semibold d-block mb-1">Keputusan Akhir Beban Listrik:</label>
-                  <div class="p-3 rounded border text-center" id="decision-box" style="background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.15) !important;">
-                    <h3 class="fw-bold mb-1 text-white" id="decision-title">RELAY OFF</h3>
-                    <p class="small text-white mb-0" style="opacity: 0.85;" id="decision-desc">Menunggu deteksi gerakan berikutnya dari sensor PIR.</p>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <label class="small text-white fw-semibold d-block mb-1">Daftar Objek Terdeteksi AI:</label>
-                  <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 font-mono small" id="detected-objects-list" style="min-height: 60px;">
-                    <span class="text-white" style="opacity: 0.7;">Tidak ada objek teridentifikasi.</span>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <label class="small text-white fw-semibold d-block mb-1">Parameter Waktu &amp; Auto-Extend:</label>
-                  <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 font-mono" style="font-size: 0.82rem;">
-                    <div class="d-flex justify-content-between mb-2">
-                      <span class="text-white" style="opacity: 0.8;">Durasi Dasar Nyala:</span>
-                      <span class="fw-bold text-info">10.000 ms (10 Detik)</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                      <span class="text-white" style="opacity: 0.8;">Jeda Stabilisasi Flash:</span>
-                      <span class="fw-bold text-warning">500 ms</span>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                      <span class="text-white" style="opacity: 0.8;">Waktu Tenang (Cooldown):</span>
-                      <span class="fw-bold text-white">3.000 ms</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-3 rounded bg-primary-subtle border border-primary-subtle small text-white">
-                  <i class="bi bi-lightbulb-fill text-warning me-1"></i>
-                  <strong class="text-info">Aturan Matriks Skripsi:</strong> Lampu menyala HANYA jika terdeteksi kelas <code>manusia</code>, <code>mobil</code>, atau <code>motor</code>. Kelas hewan dibiarkan padam.
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           SECTION 3: TEST LAB & WEBCAM SIMULATOR
-           ===================================================================== -->
-      <section id="webcam-lab" class="content-section mb-4">
-        <!-- Kartu 1: Kamera Laptop Real-Time (Webcam Simulator) -->
-        <div class="admin-card mb-4" id="webcam-card">
-          <div class="card-header-clean">
-            <h6 class="card-title-clean">
-              <i class="bi bi-camera-video text-info fs-5"></i>
-              <span>Uji Langsung Menggunakan Kamera Laptop (Webcam Real-Time)</span>
-            </h6>
-            <div class="d-flex align-items-center gap-2">
-              <span class="badge bg-info-subtle text-info border border-info-subtle">
-                <i class="bi bi-laptop me-1"></i> Pengujian Mandiri
-              </span>
-            </div>
-          </div>
-
-          <div class="p-4">
-            <div class="row g-4 align-items-center">
-              
-              <!-- Video Viewport -->
-              <div class="col-lg-7">
-                <div class="position-relative rounded-3 overflow-hidden bg-black text-center" style="min-height: 340px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color);">
-                  
-                  <!-- Video element for live browser stream -->
-                  <video id="webcamVideo" autoplay playsinline muted class="w-100" style="display: none; max-height: 360px; object-fit: contain; transform: scaleX(-1);"></video>
-                  
-                  <!-- Fallback placeholder when camera is not yet started -->
-                  <div id="webcamPlaceholder" class="p-4 text-center">
-                    <i class="bi bi-camera-video-off text-muted fs-1 d-block mb-3"></i>
-                    <h6 class="text-white fw-bold mb-2">Kamera Laptop Belum Diaktifkan</h6>
-                    <p class="small text-muted mb-3" style="max-width: 440px; margin: 0 auto; line-height: 1.6;">
-                      Klik tombol <strong>"Buka Kamera Laptop"</strong> di bawah untuk menyalakan webcam. Anda dapat menjepret frame untuk menguji respons deteksi AI secara langsung tanpa mikrokontroler fisik.
-                    </p>
-                    <button class="btn btn-glow-primary px-4 py-2" onclick="startWebcam()">
-                      <i class="bi bi-play-circle-fill"></i> Buka Kamera Laptop
-                    </button>
-                  </div>
-
-                  <!-- Flash Simulation Overlay Effect (500ms white blink) -->
-                  <div id="flashOverlay" style="display: none; position: absolute; inset: 0; background: #ffffff; z-index: 10; opacity: 0.95; transition: opacity 0.4s ease; pointer-events: none;"></div>
-
-                  <!-- Active Scanning Badge -->
-                  <div id="scanIndicator" class="position-absolute top-0 start-0 m-3 px-3 py-1 rounded-pill bg-dark bg-opacity-75 text-info small font-mono border border-info" style="display: none; font-size: 0.75rem;">
-                    <span class="spinner-grow spinner-grow-sm text-info me-1"></span>
-                    <span id="scanIndicatorText">SCAN PIR REAL-TIME</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Control Panel & Result Pill -->
-              <div class="col-lg-5">
-                <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100 d-flex flex-column justify-content-between">
+                <button type="button" 
+                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        onclick="runSampleTest('uji_kosong.jpg', this)">
                   <div>
-                    <h6 class="fw-bold text-white mb-2">Panel Kendali Kamera &amp; Pemicu PIR:</h6>
-                    <p class="small text-muted mb-3">
-                      Simulasikan pemicu gerakan fisik sensor PIR menggunakan frame langsung dari webcam laptop Anda.
-                    </p>
-
-                    <!-- Action Buttons -->
-                    <div class="d-grid gap-2 mb-3">
-                      <button id="btnCapture" class="btn btn-primary fw-bold py-2" onclick="captureWebcamFrame(true)" disabled>
-                        <i class="bi bi-camera-fill me-1"></i> Jepret &amp; Deteksi (PIR Trigger)
-                      </button>
-
-                      <button id="btnAutoScan" class="btn btn-outline-warning fw-semibold py-2" onclick="toggleAutoScan()" disabled>
-                        <i class="bi bi-repeat me-1"></i> Mulai Scan Otomatis (Tiap 2 Detik)
-                      </button>
-
-                      <button id="btnStopCam" class="btn btn-outline-danger btn-sm py-2" onclick="stopWebcam()" style="display: none;">
-                        <i class="bi bi-stop-circle me-1"></i> Matikan Kamera Laptop
-                      </button>
-                    </div>
-
-                    <!-- Keyboard Shortcut Hint -->
-                    <div class="p-2 rounded bg-black bg-opacity-50 border border-secondary border-opacity-25 small font-mono text-muted text-center mb-3" style="font-size: 0.76rem;">
-                      <i class="bi bi-keyboard text-info me-1"></i> Pintasan: Tekan tombol <kbd class="bg-secondary text-white">SPASI</kbd> untuk menjepret saat kamera aktif.
-                    </div>
+                    <div class="text-xs font-bold text-white group-hover:text-sky-400 transition-colors">Sampel SK-01: Latar Belakang Kosong</div>
+                    <div class="text-[11px] text-slate-400">Ekspektasi: Objek Kosong &rarr; RELAY OFF</div>
                   </div>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                </button>
 
-                  <!-- Last Webcam Result Banner -->
-                  <div id="webcamResultBanner" class="p-3 rounded border" style="background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.15) !important;">
-                    <div class="small text-muted font-mono mb-1">HASIL DETEKSI WEBCAM TERAKHIR:</div>
-                    <div class="d-flex align-items-center justify-content-between">
-                      <span class="fw-bold fs-6 text-white" id="webcamResultCategory">-</span>
-                      <span class="badge bg-secondary" id="webcamResultRelay">STANDBY</span>
-                    </div>
-                    <div class="small text-muted font-mono mt-1" id="webcamResultMetrics">Confidence: - &bull; Waktu: - ms</div>
+                <button type="button" 
+                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-emerald-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        onclick="runSampleTest('uji_manusia_dekat.jpg', this)">
+                  <div>
+                    <div class="text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">Sampel SK-02: Manusia Jarak Dekat (1,5m)</div>
+                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Manusia &rarr; RELAY ON</div>
                   </div>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-emerald-400 transition-colors"></i>
+                </button>
 
-                </div>
-              </div>
+                <button type="button" 
+                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        onclick="runSampleTest('uji_kucing.jpg', this)">
+                  <div>
+                    <div class="text-xs font-bold text-white group-hover:text-amber-400 transition-colors">Sampel SK-05: Hewan Kucing Melintas</div>
+                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Kucing &rarr; RELAY OFF (Lampu Padam)</div>
+                  </div>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-amber-400 transition-colors"></i>
+                </button>
 
-            </div>
-          </div>
-        </div>
-      </section>
+                <button type="button" 
+                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-sky-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        onclick="runSampleTest('uji_motor.jpg', this)">
+                  <div>
+                    <div class="text-xs font-bold text-white group-hover:text-sky-400 transition-colors">Sampel SK-07: Sepeda Motor Melintas</div>
+                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Kendaraan &rarr; RELAY ON</div>
+                  </div>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-sky-400 transition-colors"></i>
+                </button>
 
-      <!-- =====================================================================
-           SECTION 4: TEST LAB FOTO KUSTOM & SAMPEL MATRIKS
-           ===================================================================== -->
-      <section id="test-lab" class="content-section mb-4">
-        <div class="admin-card">
-          <div class="card-header-clean">
-            <h6 class="card-title-clean">
-              <i class="bi bi-flask text-warning"></i>
-              <span>Test Lab &amp; Uji Sampel Foto Matriks Bab V</span>
-            </h6>
-            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pengujian Citra Berkas</span>
-          </div>
+                <button type="button" 
+                        class="p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/80 border border-slate-800 hover:border-indigo-500/40 text-left flex items-center justify-between transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                        onclick="runSampleTest('uji_manusia_bus.jpg', this)">
+                  <div>
+                    <div class="text-xs font-bold text-white group-hover:text-indigo-400 transition-colors">Sampel SK-08: Multi-Objek (Manusia &amp; Bus)</div>
+                    <div class="text-[11px] text-slate-400">Ekspektasi: Terdeteksi Manusia (Prioritas) &rarr; RELAY ON</div>
+                  </div>
+                  <i data-lucide="play-circle" class="w-5 h-5 text-slate-500 group-hover:text-indigo-400 transition-colors"></i>
+                </button>
 
-          <div class="p-4">
-            <div class="row g-4">
-              <!-- Upload Custom Image -->
-              <div class="col-md-6">
-                <label class="fw-bold text-white mb-2 fs-6">Uji Foto Kustom Anda (Drag &amp; Drop):</label>
-                <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-                  <i class="bi bi-cloud-arrow-up text-info fs-1 d-block mb-2"></i>
-                  <div class="fw-bold text-white fs-6">Klik atau Seret Berkas Gambar ke Sini</div>
-                  <div class="small text-white mt-1" style="opacity: 0.8;">Mendukung format JPG, JPEG, PNG (Maksimal 5 MB)</div>
-                  <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this.files[0])">
-                </div>
-                <div id="uploadStatus" class="mt-2 small font-mono"></div>
-              </div>
-
-              <!-- One-Click Sample Test Buttons -->
-              <div class="col-md-6">
-                <label class="fw-bold text-white mb-2 fs-6">Uji Cepat Sampel Foto Matriks Bab V:</label>
-                <p class="small text-white mb-3" style="opacity: 0.85;">Klik tombol di bawah untuk menguji respons server dan logika relay secara seketika:</p>
-
-                <div class="d-grid gap-2">
-                  <button class="btn btn-outline-success text-start p-3 d-flex align-items-center justify-content-between text-white" onclick="runSampleTest('uji_manusia.jpg', this)">
-                    <div>
-                      <div class="fw-bold text-success"><i class="bi bi-person-fill text-success me-2"></i>Sampel SK-02: Manusia</div>
-                      <div class="small text-white" style="opacity: 0.85;">Ekspektasi: Kategori Manusia &rarr; RELAY ON</div>
-                    </div>
-                    <i class="bi bi-play-circle fs-4 text-success"></i>
-                  </button>
-
-                  <button class="btn btn-outline-warning text-start p-3 d-flex align-items-center justify-content-between text-white" onclick="runSampleTest('uji_kucing.jpg', this)">
-                    <div>
-                      <div class="fw-bold text-warning"><i class="bi bi-emoji-smile text-warning me-2"></i>Sampel SK-05: Kucing (Hewan)</div>
-                      <div class="small text-white" style="opacity: 0.85;">Ekspektasi: Kategori Hewan &rarr; RELAY OFF (Lampu Tetap Padam)</div>
-                    </div>
-                    <i class="bi bi-play-circle fs-4 text-warning"></i>
-                  </button>
-
-                  <button class="btn btn-outline-info text-start p-3 d-flex align-items-center justify-content-between text-white" onclick="runSampleTest('uji_manusia_bus.jpg', this)">
-                    <div>
-                      <div class="fw-bold text-info"><i class="bi bi-truck text-info me-2"></i>Sampel SK-08: Multi-Objek (Manusia + Bus)</div>
-                      <div class="small text-white" style="opacity: 0.85;">Ekspektasi: Terdeteksi Manusia &rarr; RELAY ON</div>
-                    </div>
-                    <i class="bi bi-play-circle fs-4 text-info"></i>
-                  </button>
-                </div>
               </div>
             </div>
+
           </div>
+
         </div>
+
       </section>
 
       <!-- =====================================================================
            SECTION 4: GRAFIK & ANALISIS STATISTIK
            ===================================================================== -->
-      <section id="analisis" class="content-section mb-4">
-        <div class="row g-4">
-          <!-- Donut Chart: Proporsi Objek -->
-          <div class="col-lg-6">
-            <div class="admin-card h-100">
-              <div class="card-header-clean">
-                <h6 class="card-title-clean">
-                  <i class="bi bi-pie-chart-fill text-info"></i>
-                  <span>Distribusi Kategori Objek Terdeteksi</span>
-                </h6>
-              </div>
-              <div class="p-4 d-flex justify-content-center" style="max-height: 320px;">
-                <canvas id="categoryChart"></canvas>
-              </div>
+      <section id="analisis" class="space-y-4">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Chart 1: Donut Kategori Objek -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-sky-400"></i>
+              <h3 class="text-sm font-bold text-white">Distribusi Kategori Objek Terdeteksi</h3>
+            </div>
+            <div class="relative h-64 flex items-center justify-center">
+              <canvas id="categoryChart"></canvas>
             </div>
           </div>
 
-          <!-- Bar Chart: Waktu Inferensi per Skenario -->
-          <div class="col-lg-6">
-            <div class="admin-card h-100">
-              <div class="card-header-clean">
-                <h6 class="card-title-clean">
-                  <i class="bi bi-bar-chart-fill text-success"></i>
-                  <span>Rata-Rata Waktu Inferensi AI (Milidetik)</span>
-                </h6>
-              </div>
-              <div class="p-4" style="max-height: 320px;">
-                <canvas id="latencyChart"></canvas>
-              </div>
+          <!-- Chart 2: Bar Rata-Rata Waktu Inferensi -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+              <h3 class="text-sm font-bold text-white">Rata-Rata Waktu Inferensi AI (Milidetik)</h3>
+            </div>
+            <div class="relative h-64 flex items-center justify-center">
+              <canvas id="latencyChart"></canvas>
             </div>
           </div>
+
         </div>
       </section>
 
       <!-- =====================================================================
-           SECTION 5: TABEL LOG PENGUJIAN BAB V
+           SECTION 5: TABEL LOG PENGUJIAN BAB V (4 UI States Ready)
            ===================================================================== -->
-      <section id="log-pengujian" class="content-section mb-4">
-        <div class="admin-card">
-          <div class="card-header-clean flex-wrap gap-2">
-            <div>
-              <h6 class="card-title-clean mb-1">
-                <i class="bi bi-journal-text text-info"></i>
-                <span>Rekapitulasi Data Log Pengujian (CSV)</span>
-              </h6>
-              <div class="small text-white" style="opacity: 0.85;">Data persisten acuan pembuatan tabel dan grafik Bab V Skripsi.</div>
+      <section id="log-pengujian" class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        
+        <!-- Header with Controls & Debounced Search Input -->
+        <div class="p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="table" class="w-4 h-4 text-sky-400"></i>
+              <h3 class="text-sm font-bold text-white">Rekapitulasi Data Log Pengujian (CSV)</h3>
             </div>
-
-            <div class="d-flex align-items-center gap-2">
-              <input type="text" id="logSearchInput" class="form-control form-control-sm" placeholder="Cari data..." style="max-width: 180px;" onkeyup="filterLogsTable()">
-              <a href="/api/export-csv" class="btn btn-sm btn-success">
-                <i class="bi bi-download"></i> Unduh CSV
-              </a>
-              <button class="btn btn-sm btn-outline-danger" onclick="clearLogs()" title="Hapus semua riwayat pengujian dan foto">
-                <i class="bi bi-trash"></i> Bersihkan Semua Log
-              </button>
-            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Data persisten acuan pembuatan tabel matriks dan evaluasi Bab V Skripsi.
+            </p>
           </div>
 
-          <div class="table-responsive">
-            <table class="custom-table" id="logsTable">
-              <thead>
-                <tr>
-                  <th style="width: 50px;">No</th>
-                  <th style="width: 70px;">Foto</th>
-                  <th>Waktu Pengujian</th>
-                  <th>Nama Berkas</th>
-                  <th>Kategori</th>
-                  <th>Kelas Objek</th>
-                  <th>Confidence</th>
-                  <th>Waktu Inferensi</th>
-                  <th>Keputusan Relay</th>
-                  <th style="width: 90px; text-align: center;">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="logsTableBody">
-                <tr>
-                  <td colspan="10" class="text-center py-4 text-white" style="opacity: 0.7;">Memuat data log pengujian...</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <div class="flex items-center flex-wrap gap-2.5">
+            <!-- Debounced Search Input (300ms) -->
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" 
+                     id="logSearchInput" 
+                     placeholder="Cari berkas / kategori..." 
+                     class="w-48 sm:w-56 pl-9 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors">
+            </div>
 
-          <div class="p-3 bg-dark bg-opacity-50 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center small text-white">
-            <span id="logCountLabel">Menampilkan 0 data pengujian</span>
-            <span class="font-mono text-info">Auto-refresh setiap 3 detik</span>
+            <!-- Export CSV Button -->
+            <a href="/api/export-csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-all">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Unduh CSV</span>
+            </a>
+
+            <!-- Clear All Logs Button -->
+            <button type="button" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs font-medium transition-all" 
+                    onclick="clearLogs()" 
+                    title="Hapus seluruh log dan foto pengujian">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span class="hidden sm:inline">Bersihkan Semua</span>
+            </button>
           </div>
         </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs" id="logsTable">
+            <thead class="bg-slate-950/80 font-mono text-[11px] uppercase text-sky-400 border-b border-slate-800">
+              <tr>
+                <th scope="col" class="py-3 px-4 w-12 text-center">No</th>
+                <th scope="col" class="py-3 px-4 w-16 text-center">Foto</th>
+                <th scope="col" class="py-3 px-4">Waktu Uji</th>
+                <th scope="col" class="py-3 px-4">Nama Berkas</th>
+                <th scope="col" class="py-3 px-4">Kategori</th>
+                <th scope="col" class="py-3 px-4">Kelas Objek</th>
+                <th scope="col" class="py-3 px-4">Confidence</th>
+                <th scope="col" class="py-3 px-4">Waktu Inferensi</th>
+                <th scope="col" class="py-3 px-4">Keputusan Relay</th>
+                <th scope="col" class="py-3 px-4 w-20 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody" class="divide-y divide-slate-800/60 font-sans text-slate-200">
+              <!-- SKELETON LOADING STATE (Eliminates CLS) -->
+              <tr class="animate-pulse">
+                <td class="py-3 px-4 text-center"><div class="h-4 bg-slate-800 rounded w-6 mx-auto"></div></td>
+                <td class="py-3 px-4 text-center"><div class="h-9 w-12 bg-slate-800 rounded mx-auto"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-24"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-32"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-16"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-20"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-12"></div></td>
+                <td class="py-3 px-4"><div class="h-4 bg-slate-800 rounded w-16"></div></td>
+                <td class="py-3 px-4"><div class="h-5 bg-slate-800 rounded w-20"></div></td>
+                <td class="py-3 px-4 text-center"><div class="h-6 bg-slate-800 rounded w-14 mx-auto"></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer Strip -->
+        <div class="p-3.5 bg-slate-950/70 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+          <span id="logCountLabel">Menampilkan 0 data pengujian</span>
+          <span class="text-sky-400">Auto-refresh setiap 3 detik</span>
+        </div>
+
       </section>
 
       <!-- =====================================================================
-           SECTION 6: SPESIFIKASI HARDWARE & INFO SERVER
+           SECTION 6: SPESIFIKASI HARDWARE & INFO CLASSER
            ===================================================================== -->
-      <section id="hardware-info" class="content-section mb-4">
-        <div class="admin-card">
-          <div class="card-header-clean">
-            <h6 class="card-title-clean">
-              <i class="bi bi-cpu-fill text-info"></i>
-              <span>Spesifikasi Hardware &amp; Arsitektur Cloud</span>
-            </h6>
+      <section id="hardware-info" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        
+        <div class="flex items-center gap-2 pb-3 border-b border-slate-800">
+          <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i>
+          <h3 class="text-sm font-bold text-white">Spesifikasi Hardware &amp; Arsitektur Cloud</h3>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Pinout Table -->
+          <div>
+            <h4 class="text-xs font-bold text-white mb-2">Konfigurasi Pinout ESP32-S3:</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-xs font-mono">
+                <thead class="bg-slate-950 text-sky-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2.5 px-3">Komponen</th>
+                    <th class="py-2.5 px-3">Pin GPIO</th>
+                    <th class="py-2.5 px-3">Fungsi Teknis</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-slate-300">
+                  <tr>
+                    <td class="py-2 px-3">Relay 5V</td>
+                    <td class="py-2 px-3 text-emerald-400 font-bold">GPIO 14</td>
+                    <td class="py-2 px-3 text-slate-400">Kendali Lampu 12V (Active LOW)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3">Sensor PIR</td>
+                    <td class="py-2 px-3 text-amber-400 font-bold">GPIO 21</td>
+                    <td class="py-2 px-3 text-slate-400">Pemicu Gerak Bebas Clock Kamera</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3">Kamera OV2640</td>
+                    <td class="py-2 px-3 text-white">GPIO 11, 12, dll.</td>
+                    <td class="py-2 px-3 text-slate-400">Transmisi Citra VGA via DVP</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3">Regulator LM2596</td>
+                    <td class="py-2 px-3 text-white">VCC / GND</td>
+                    <td class="py-2 px-3 text-slate-400">Suplai Daya Stabil 5.0V / 2.5A</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div class="p-4">
-            <div class="row g-4">
-              <div class="col-md-6">
-                <h6 class="fw-bold text-white mb-3">Konfigurasi Pinout ESP32-S3:</h6>
-                <table class="table table-sm table-bordered font-mono small" style="border-color: rgba(255, 255, 255, 0.15);">
-                  <thead class="table-dark">
-                    <tr><th class="text-info">Komponen</th><th class="text-info">Pin GPIO</th><th class="text-info">Fungsi Teknis</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>Relay 5V</td><td class="text-success fw-bold">GPIO 14</td><td>Kendali Lampu 12V (Active LOW)</td></tr>
-                    <tr><td>Sensor PIR</td><td class="text-warning fw-bold">GPIO 21</td><td>Input Pemicu Gerak (Bebas clock kamera)</td></tr>
-                    <tr><td>Kamera OV2640</td><td class="text-white">GPIO 11, 12, 13, dll.</td><td>Transmisi Citra VGA via DVP</td></tr>
-                    <tr><td>Regulator LM2596</td><td class="text-white">VCC / GND</td><td>Suplai 5.0V Stabil</td></tr>
-                  </tbody>
-                </table>
+          <!-- Cloud Endpoints Box -->
+          <div>
+            <h4 class="text-xs font-bold text-white mb-2">Endpoint API Produksi (cPanel Hosting):</h4>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Web Dashboard:</span>
+                <a href="https://ikhsan.mhsfikom.my.id" target="_blank" rel="noopener noreferrer" class="text-sky-400 font-bold hover:underline">https://ikhsan.mhsfikom.my.id</a>
               </div>
-
-              <div class="col-md-6">
-                <h6 class="fw-bold text-white mb-3">Endpoint API Produksi (cPanel Hosting):</h6>
-                <div class="p-3 bg-dark bg-opacity-50 rounded border border-secondary border-opacity-25 font-mono small">
-                  <div class="mb-2"><strong class="text-white">Web Dashboard:</strong> <a href="https://ikhsan.mhsfikom.my.id" target="_blank" class="text-info fw-bold">https://ikhsan.mhsfikom.my.id</a></div>
-                  <div class="mb-2"><strong class="text-white">Deteksi POST:</strong> <span class="text-success fw-bold">https://ikhsan.mhsfikom.my.id/api/detect</span></div>
-                  <div class="mb-2"><strong class="text-white">Status GET:</strong> <span class="text-info fw-bold">https://ikhsan.mhsfikom.my.id/api/status</span></div>
-                  <div><strong class="text-white">Health Check:</strong> <span class="text-warning fw-bold">https://ikhsan.mhsfikom.my.id/api/health</span></div>
-                </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Deteksi POST:</span>
+                <span class="text-emerald-400 font-bold">/api/detect</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Status GET:</span>
+                <span class="text-sky-400 font-bold">/api/status</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">Delete Log POST:</span>
+                <span class="text-rose-400 font-bold">/api/delete-log</span>
               </div>
             </div>
           </div>
+
         </div>
+
       </section>
 
     </main>
 
     <!-- Footer -->
-    <footer class="p-3 bg-dark border-top border-secondary border-opacity-25 text-center text-white small mt-auto" style="opacity: 0.85;">
+    <footer class="p-4 bg-slate-950 border-t border-slate-800/80 text-center text-xs text-slate-500 font-mono">
       Sistem Kendali Lampu Pintar Menggunakan Deep Learning (YOLOv8) &bull; Ikhsan Wahyudi (235520110043) &bull; S1 Informatika Universitas Almuslim &bull; 2026
     </footer>
+
   </div>
 
-  <!-- Modal Pratinjau Foto Pengujian -->
-  <div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content bg-dark text-white border border-secondary shadow-lg">
-        <div class="modal-header border-secondary border-opacity-25" style="background: #111827;">
-          <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="photoModalLabel">
-            <i class="bi bi-camera-fill text-info"></i>
-            <span>Pratinjau Hasil Tangkapan &amp; Deteksi YOLOv8</span>
-          </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+  <!-- =========================================================================
+       MODAL PRATINJAU FOTO DETEKSI (Accessible & Zero CLS)
+       ========================================================================= -->
+  <div id="photoModal" 
+       class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md" 
+       role="dialog" 
+       aria-modal="true" 
+       aria-labelledby="modalTitle">
+    
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div class="flex items-center gap-2">
+          <i data-lucide="camera" class="w-4 h-4 text-sky-400"></i>
+          <h3 class="text-sm font-bold text-white" id="modalTitle">Pratinjau Hasil Tangkapan &amp; Deteksi YOLOv8</h3>
         </div>
-        <div class="modal-body p-4" style="background: #0b1120;">
-          <div class="text-center mb-3 position-relative rounded overflow-hidden border border-secondary border-opacity-50" style="background: #030712; min-height: 280px; display: flex; align-items: center; justify-content: center;">
-            <img id="modalPreviewImg" src="" alt="Foto Deteksi" class="img-fluid" style="max-height: 480px; object-fit: contain;">
-            <div id="modalImgBadge" class="position-absolute top-0 start-0 m-2 badge bg-success px-3 py-2 fs-6 shadow">
-              RELAY ON
-            </div>
-          </div>
+        <button type="button" 
+                class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                onclick="closePhotoModal()" 
+                aria-label="Tutup Jendela Modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Zero CLS Aspect-Video) -->
+      <div class="p-5 space-y-4 overflow-y-auto">
+        
+        <!-- Large Photo Preview Container -->
+        <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800 flex items-center justify-center">
+          <img id="modalPreviewImg" 
+               src="" 
+               alt="Pratinjau Hasil Deteksi AI" 
+               class="w-full h-full object-contain"
+               onerror="this.onerror=null; this.src='/static/latest_detection.jpg';">
           
-          <div class="row g-3">
-            <div class="col-sm-6 col-md-3">
-              <div class="p-2 rounded bg-dark border border-secondary border-opacity-25">
-                <div class="small text-white" style="opacity: 0.7;">No &amp; Waktu</div>
-                <div class="fw-bold font-mono text-info" id="modalMetaTime"># -</div>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <div class="p-2 rounded bg-dark border border-secondary border-opacity-25">
-                <div class="small text-white" style="opacity: 0.7;">Kategori Terdeteksi</div>
-                <div class="fw-bold text-uppercase" id="modalMetaCat">-</div>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <div class="p-2 rounded bg-dark border border-secondary border-opacity-25">
-                <div class="small text-white" style="opacity: 0.7;">Confidence Score</div>
-                <div class="fw-bold font-mono text-warning" id="modalMetaConf">0.0%</div>
-              </div>
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <div class="p-2 rounded bg-dark border border-secondary border-opacity-25">
-                <div class="small text-white" style="opacity: 0.7;">Waktu Inferensi</div>
-                <div class="fw-bold font-mono text-success" id="modalMetaLatency">0.0 ms</div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="p-2 rounded bg-dark border border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>
-                  <span class="small text-white me-2" style="opacity: 0.7;">Nama Berkas:</span>
-                  <span class="font-mono text-info fw-bold" id="modalMetaFilename">-</span>
-                </div>
-                <div>
-                  <span class="small text-white me-2" style="opacity: 0.7;">Kelas Objek:</span>
-                  <span class="badge bg-primary" id="modalMetaClasses">-</span>
-                </div>
-              </div>
-            </div>
+          <div id="modalImgBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase shadow-lg bg-emerald-500 text-white">
+            RELAY ON
           </div>
         </div>
-        <div class="modal-footer border-secondary border-opacity-25 justify-content-between" style="background: #111827;">
-          <button type="button" class="btn btn-outline-danger d-flex align-items-center gap-1" onclick="deleteCurrentModalLog()">
-            <i class="bi bi-trash"></i> Hapus Foto &amp; Baris Ini
-          </button>
-          <div class="d-flex gap-2">
-            <a id="modalDownloadBtn" href="#" download class="btn btn-outline-info d-flex align-items-center gap-1">
-              <i class="bi bi-download"></i> Unduh Foto
-            </a>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div class="text-[10px] text-slate-400">No &amp; Waktu:</div>
+            <div class="font-bold text-sky-400 truncate" id="modalMetaTime"># -</div>
           </div>
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div class="text-[10px] text-slate-400">Kategori:</div>
+            <div class="font-bold text-white uppercase truncate" id="modalMetaCat">-</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div class="text-[10px] text-slate-400">Confidence:</div>
+            <div class="font-bold text-amber-400" id="modalMetaConf">0.0%</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
+            <div class="text-[10px] text-slate-400">Waktu Inferensi:</div>
+            <div class="font-bold text-emerald-400" id="modalMetaLatency">0.0 ms</div>
+          </div>
+        </div>
+
+        <!-- Filename & Detected Classes Strip -->
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div class="truncate max-w-[280px]">
+            <span class="text-slate-400">Berkas: </span>
+            <span class="text-slate-200 font-bold" id="modalMetaFilename">-</span>
+          </div>
+          <div>
+            <span class="text-slate-400">Objek: </span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold" id="modalMetaClasses">-</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <button type="button" 
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-semibold transition-colors" 
+                onclick="deleteCurrentModalLog()">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span>Hapus Baris &amp; Foto Ini</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <a id="modalDownloadBtn" href="#" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Unduh Foto</span>
+          </a>
+          <button type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors" onclick="closePhotoModal()">
+            Tutup
+          </button>
         </div>
       </div>
+
     </div>
   </div>
 
-  <!-- Bootstrap 5 JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-  <!-- Dashboard JavaScript Logic -->
+  <!-- =========================================================================
+       CLIENT-SIDE JAVASCRIPT ARCHITECTURE (Service Layer & Reactive UI)
+       ========================================================================= -->
   <script>
-    // Toggle Mobile Sidebar
+    // =========================================================================
+    // 1. ISOLATED SERVICE LAYER (API Communicator)
+    // =========================================================================
+    const apiService = {
+      async getStatus() {
+        const res = await fetch('/api/status');
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Gagal memuat status`);
+        return await res.json();
+      },
+
+      async getLogs() {
+        const res = await fetch('/api/logs');
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Gagal memuat riwayat`);
+        return await res.json();
+      },
+
+      async detect(formData) {
+        const res = await fetch('/api/detect', {
+          method: 'POST',
+          body: formData
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Inferensi gagal`);
+        return await res.json();
+      },
+
+      async deleteLog(fileName, rowNo) {
+        const res = await fetch('/api/delete-log', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ file_name: fileName, no: rowNo })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Gagal menghapus baris`);
+        return await res.json();
+      },
+
+      async clearLogs() {
+        const res = await fetch('/api/clear-logs', { method: 'POST' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Gagal membersihkan log`);
+        return await res.json();
+      },
+
+      async testSample(sampleName) {
+        const res = await fetch('/api/test-sample', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sample_name: sampleName, filename: sampleName })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Pengujian sampel gagal`);
+        return await res.json();
+      },
+
+      async webcamCapture() {
+        const res = await fetch('/api/webcam_capture', { method: 'POST' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Gagal capture frame kamera`);
+        return await res.json();
+      },
+
+      async webcamStop() {
+        return await fetch('/api/webcam_stop', { method: 'POST' }).catch(() => {});
+      }
+    };
+
+    // =========================================================================
+    // 2. GLOBAL STATE
+    // =========================================================================
+    let currentLogs = [];
+    let currentModalIndex = -1;
+    let categoryChartInstance = null;
+    let latencyChartInstance = null;
+    let localMediaStream = null;
+    let autoScanTimer = null;
+    let isScanning = false;
+    let searchDebounceTimer = null;
+
+    // Refresh Lucide Icons Helper
+    function refreshIcons() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // Toggle Mobile Sidebar Drawer
     function toggleSidebar() {
       const sidebar = document.getElementById('appSidebar');
       const backdrop = document.getElementById('sidebarBackdrop');
-      sidebar.classList.toggle('show');
-      backdrop.classList.toggle('show');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+
+      if (isOpen) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
     }
 
     function handleNavClick(element) {
-      document.querySelectorAll('.sidebar-nav a').forEach(el => el.classList.remove('active'));
-      element.classList.add('active');
-      if (window.innerWidth < 992) {
+      document.querySelectorAll('.sidebar-nav-link').forEach(el => el.classList.remove('bg-slate-800', 'text-white'));
+      element.classList.add('bg-slate-800', 'text-white');
+      if (window.innerWidth < 768) {
         toggleSidebar();
       }
     }
 
-    // Live Clock
+    // Live Clock Update
     function updateClock() {
-      const now = new Date();
-      const str = now.toLocaleTimeString('id-ID');
-      const sideClock = document.getElementById('clock-sidebar');
-      if (sideClock) sideClock.textContent = str;
+      const clockSidebar = document.getElementById('clock-sidebar');
+      if (clockSidebar) {
+        clockSidebar.textContent = new Date().toLocaleTimeString('id-ID');
+      }
     }
-    setInterval(updateClock, 1000);
-    updateClock();
 
-    // Refresh Image Manual
+    // Manual Refresh All
+    async function manualRefreshAll() {
+      const btn = document.getElementById('btnHeaderRefresh');
+      if (btn) btn.classList.add('animate-spin');
+      try {
+        await Promise.all([fetchStatus(), loadLogsTable()]);
+        hideGlobalError();
+      } catch (err) {
+        showGlobalError(err.message);
+      } finally {
+        if (btn) setTimeout(() => btn.classList.remove('animate-spin'), 600);
+      }
+    }
+
+    // Error Handling Helpers (4 UI States)
+    function showGlobalError(msg) {
+      const banner = document.getElementById('globalErrorBanner');
+      const text = document.getElementById('globalErrorMessage');
+      if (banner && text) {
+        text.textContent = msg || 'Terjadi gangguan jaringan saat berkomunikasi dengan peladen backend.';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function hideGlobalError() {
+      const banner = document.getElementById('globalErrorBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // Refresh Live Detection Image
     function refreshImageManual() {
       const img = document.getElementById('live-detection-img');
       if (img) {
-        img.src = '/static/latest_detection.jpg?t=' + new Date().getTime();
+        img.src = '/static/latest_detection.jpg?t=' + Date.now();
       }
     }
 
-    // Chart.js Instances
-    let categoryChartInstance = null;
-    let latencyChartInstance = null;
-
-    function initCharts() {
-      const ctxCat = document.getElementById('categoryChart');
-      const ctxLat = document.getElementById('latencyChart');
-
-      if (ctxCat) {
-        categoryChartInstance = new Chart(ctxCat, {
-          type: 'doughnut',
-          data: {
-            labels: ['Manusia', 'Hewan', 'Kendaraan', 'Kosong'],
-            datasets: [{
-              data: [1, 0, 0, 0],
-              backgroundColor: ['#10b981', '#f59e0b', '#0284c7', '#94a3b8'],
-              borderWidth: 2,
-              borderColor: '#111827'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { 
-                position: 'bottom',
-                labels: { color: '#e2e8f0', font: { size: 12 } }
-              }
-            }
-          }
-        });
-      }
-
-      if (ctxLat) {
-        latencyChartInstance = new Chart(ctxLat, {
-          type: 'bar',
-          data: {
-            labels: ['Manusia', 'Hewan', 'Kendaraan', 'Kosong'],
-            datasets: [{
-              label: 'Waktu Inferensi Rata-Rata (ms)',
-              data: [130, 125, 140, 110],
-              backgroundColor: ['#34d399', '#fbbf24', '#38bdf8', '#cbd5e1'],
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: {
-                ticks: { color: '#cbd5e1' },
-                grid: { color: 'rgba(255, 255, 255, 0.06)' }
-              },
-              y: { 
-                beginAtZero: true, 
-                title: { display: true, text: 'Milidetik (ms)', color: '#93c5fd' },
-                ticks: { color: '#cbd5e1' },
-                grid: { color: 'rgba(255, 255, 255, 0.06)' }
-              }
-            },
-            plugins: {
-              legend: {
-                labels: { color: '#e2e8f0' }
-              }
-            }
-          }
-        });
-      }
-    }
-
-    // Fetch Status from /api/status
+    // =========================================================================
+    // 3. FETCH STATUS (Telemetry & KPI)
+    // =========================================================================
     async function fetchStatus() {
       try {
-        const res = await fetch('/api/status');
-        if (!res.ok) return;
-        const data = await res.json();
+        const data = await apiService.getStatus();
+        hideGlobalError();
 
-        // Relay KPI
         const isRelayOn = (data.lamp_action === 'ON');
-        const kpiRelayText = document.getElementById('kpi-relay-text');
-        const kpiRelayIcon = document.getElementById('kpi-relay-icon');
-        const kpiLampDot = document.getElementById('kpi-lamp-dot');
+        
+        // KPI Card 1: Relay Status
+        const kpiText = document.getElementById('kpi-relay-text');
+        const kpiIcon = document.getElementById('kpi-relay-icon');
+        const kpiDot = document.getElementById('kpi-lamp-dot');
         const decisionBox = document.getElementById('decision-box');
         const decisionTitle = document.getElementById('decision-title');
         const decisionDesc = document.getElementById('decision-desc');
 
         if (isRelayOn) {
-          kpiRelayText.textContent = 'RELAY ON';
-          kpiRelayText.className = 'fs-4 fw-bold text-success';
-          kpiRelayIcon.className = 'kpi-icon-box kpi-relay-on';
-          kpiLampDot.className = 'lamp-glow-box lamp-glow-on';
-          decisionBox.style.background = 'rgba(16, 185, 129, 0.12)';
-          decisionBox.style.borderColor = '#10b981';
-          decisionTitle.className = 'fw-bold mb-1 text-success';
+          kpiText.textContent = 'RELAY ON';
+          kpiText.className = 'text-xl sm:text-2xl font-extrabold text-emerald-400';
+          kpiIcon.className = 'w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 glow-emerald';
+          kpiDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-ping inline-block';
+          
+          decisionBox.className = 'p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 transition-all space-y-1.5 glow-emerald';
+          decisionTitle.className = 'text-lg font-extrabold text-emerald-400 flex items-center gap-2';
           decisionTitle.textContent = 'RELAY ON (LAMPU MENYALA)';
-          decisionDesc.textContent = 'Terdeteksi objek prioritas (' + (data.category || '').toUpperCase() + '). Lampu aktif 10 detik.';
+          decisionDesc.textContent = `Terdeteksi objek prioritas (${(data.category || '').toUpperCase()}). Aktuator aktif mengalirkan daya ke lampu.`;
         } else {
-          kpiRelayText.textContent = 'RELAY OFF';
-          kpiRelayText.className = 'fs-4 fw-bold text-white';
-          kpiRelayIcon.className = 'kpi-icon-box kpi-relay-off';
-          kpiLampDot.className = 'lamp-glow-box lamp-glow-off';
-          decisionBox.style.background = 'rgba(255, 255, 255, 0.03)';
-          decisionBox.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-          decisionTitle.className = 'fw-bold mb-1 text-white';
+          kpiText.textContent = 'RELAY OFF';
+          kpiText.className = 'text-xl sm:text-2xl font-extrabold text-white';
+          kpiIcon.className = 'w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-400 shrink-0';
+          kpiDot.className = 'w-3 h-3 rounded-full bg-slate-600 inline-block';
+
+          decisionBox.className = 'p-4 rounded-xl bg-slate-950 border border-slate-800 transition-all space-y-1.5';
+          decisionTitle.className = 'text-lg font-extrabold text-white flex items-center gap-2';
           decisionTitle.textContent = 'RELAY OFF (LAMPU PADAM)';
-          decisionDesc.textContent = 'Tidak terdeteksi manusia/kendaraan. Lampu tetap padam untuk efisiensi listrik.';
+          decisionDesc.textContent = 'Tidak terdeteksi manusia/kendaraan. Beban lampu dipadamkan demi efisiensi energi.';
         }
 
-        // Category & Confidence
+        // KPI Card 2: Kategori & Classes
         document.getElementById('kpi-category').textContent = (data.category || '-').toUpperCase();
-        const confVal = Math.round((data.confidence || 0) * 100);
-        document.getElementById('kpi-confidence').textContent = confVal + '%';
-        document.getElementById('kpi-confidence-bar').style.width = confVal + '%';
+        const kpiClasses = document.getElementById('kpi-classes');
+        const objectsList = document.getElementById('detected-objects-list');
 
-        // Inference Time
-        document.getElementById('kpi-inference-time').textContent = (data.inference_time_ms ? data.inference_time_ms.toFixed(1) : '0.0') + ' ms';
-
-        // Classes list
-        const classEl = document.getElementById('kpi-classes');
-        const objListEl = document.getElementById('detected-objects-list');
         if (data.detected_classes && data.detected_classes.length > 0) {
-          classEl.textContent = data.detected_classes.join(', ');
-          objListEl.innerHTML = data.detected_classes.map(c => `<span class="badge bg-primary me-1">${c}</span>`).join('');
+          kpiClasses.textContent = data.detected_classes.join(', ');
+          objectsList.innerHTML = data.detected_classes.map(c => 
+            `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-[11px] font-semibold">${c}</span>`
+          ).join('');
         } else {
-          classEl.textContent = 'Tidak ada objek';
-          objListEl.innerHTML = '<span class="text-white" style="opacity: 0.7;">Tidak ada objek teridentifikasi.</span>';
+          kpiClasses.textContent = 'Tidak ada objek';
+          objectsList.innerHTML = '<span class="text-xs text-slate-500 italic">Tidak ada objek teridentifikasi.</span>';
         }
 
-        // Image overlay
-        document.getElementById('img-overlay-name').textContent = 'File: ' + (data.file_name || '-');
+        // KPI Card 3: Confidence
+        const confPercent = Math.round((data.confidence || 0) * 100);
+        document.getElementById('kpi-confidence').textContent = `${confPercent}%`;
+        document.getElementById('kpi-confidence-bar').style.width = `${confPercent}%`;
+
+        // KPI Card 4: Latency
+        document.getElementById('kpi-inference-time').textContent = `${(data.inference_time_ms || 0).toFixed(1)} ms`;
+
+        // Image Overlay Tags
+        document.getElementById('img-overlay-name').textContent = `File: ${data.file_name || '-'}`;
         const actionBadge = document.getElementById('img-overlay-action');
-        actionBadge.className = isRelayOn ? 'badge bg-success' : 'badge bg-secondary text-white';
+        actionBadge.className = isRelayOn ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500 text-white' : 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300';
         actionBadge.textContent = data.lamp_action || 'OFF';
         document.getElementById('detect-time-stamp').textContent = data.timestamp || '--:--:--';
 
-        // Model Type
-        const modelEl = document.getElementById('side-model-type');
-        if (modelEl) modelEl.textContent = data.is_custom_model ? 'best.pt (Custom)' : 'yolov8n.pt (Pretrained)';
+        // Diagnostics model label
+        const sideModel = document.getElementById('side-model-type');
+        if (sideModel) {
+          sideModel.textContent = data.is_custom_model ? 'best.pt (Custom)' : 'yolov8n.pt (Pretrained)';
+        }
 
-        // Refresh image
         if (data.file_name) {
           refreshImageManual();
         }
 
       } catch (err) {
-        console.error('Gagal mengambil status:', err);
+        console.warn('Fetch status warning:', err.message);
       }
     }
 
-    // Global Logs State
-    let currentLogs = [];
-    let currentModalIndex = -1;
-
-    // Load Logs from /api/logs
+    // =========================================================================
+    // 4. LOAD LOGS TABLE (4 UI States: Skeleton, Error, Empty, Success)
+    // =========================================================================
     async function loadLogsTable() {
       try {
-        const res = await fetch('/api/logs');
-        if (!res.ok) return;
-        const logs = await res.json();
+        const logs = await apiService.getLogs();
+        hideGlobalError();
         currentLogs = logs || [];
-        
+
         const tbody = document.getElementById('logsTableBody');
         const countLabel = document.getElementById('logCountLabel');
         const totalTests = document.getElementById('kpi-total-tests');
 
-        if (totalTests) totalTests.textContent = 'Total Uji: ' + currentLogs.length + ' kali';
+        if (totalTests) totalTests.textContent = `Total Uji: ${currentLogs.length} kali`;
         if (countLabel) countLabel.textContent = `Menampilkan ${currentLogs.length} data pengujian`;
 
+        // EMPTY STATE (4 UI States Compliant)
         if (!currentLogs || currentLogs.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-white" style="opacity: 0.7;">Belum ada riwayat pengujian. Silakan lakukan deteksi melalui Kamera Laptop, Unggah Citra, atau ESP32.</td></tr>';
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="10" class="py-12 px-4 text-center">
+                <div class="max-w-xs mx-auto space-y-3">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-500 mx-auto">
+                    <i data-lucide="inbox" class="w-6 h-6"></i>
+                  </div>
+                  <div class="text-sm font-bold text-white">Belum Ada Riwayat Pengujian</div>
+                  <p class="text-xs text-slate-400">
+                    Lakukan deteksi citra melalui ESP32-S3 fisik, Webcam Laptop, atau klik salah satu sampel di Test Lab.
+                  </p>
+                  <a href="#test-lab" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 text-xs font-semibold transition-colors">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>Coba Pengujian Pertama</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          `;
+          refreshIcons();
+          updateChartsData([]);
           return;
         }
 
-        // Build Rows (terbaru di atas)
+        // SUCCESS STATE: Render Table Rows
         tbody.innerHTML = currentLogs.map((row, idx) => {
           const isON = (row.Status_Lampu_Keputusan === 'ON' || row.lamp_action === 'ON');
           const statusBadge = isON 
-            ? '<span class="badge bg-success">RELAY ON</span>' 
-            : '<span class="badge bg-secondary text-white">RELAY OFF</span>';
-          
-          const cat = row.Kategori || row.category || '-';
-          let catBadge = '<span class="badge bg-secondary text-white">' + cat + '</span>';
-          if (cat === 'manusia') catBadge = '<span class="badge bg-success">' + cat + '</span>';
-          else if (cat === 'hewan') catBadge = '<span class="badge bg-warning text-dark fw-bold">' + cat + '</span>';
-          else if (cat === 'kendaraan') catBadge = '<span class="badge bg-primary">' + cat + '</span>';
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold font-mono text-[10px]">RELAY ON</span>' 
+            : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold font-mono text-[10px]">RELAY OFF</span>';
+
+          const cat = (row.Kategori || row.category || 'kosong').toLowerCase();
+          let catBadge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px]">' + cat + '</span>';
+          if (cat.includes('manusia')) catBadge = '<span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[10px]">manusia</span>';
+          else if (cat.includes('hewan')) catBadge = '<span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono font-bold text-[10px]">hewan</span>';
+          else if (cat.includes('kendaraan')) catBadge = '<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/30 text-sky-400 font-mono font-bold text-[10px]">kendaraan</span>';
 
           const fileName = row.Nama_File || row.file_name || '';
           const imgUrl = row.image_url || ('/uploads/' + fileName);
           const rowNo = row.No || (idx + 1);
+          const rowId = `log-row-${idx}`;
 
           return `
-            <tr>
-              <td class="font-mono text-info fw-bold">${rowNo}</td>
-              <td class="text-center">
-                <div class="log-thumbnail-box" onclick="openPhotoModal(${idx})" title="Klik untuk memperbesar pratinjau">
-                  <img src="${imgUrl}" alt="Foto #${rowNo}" onerror="this.onerror=null; this.src='/static/latest_detection.jpg';">
+            <tr id="${rowId}" class="hover:bg-slate-800/40 transition-colors">
+              <td class="py-3 px-4 text-center font-mono font-bold text-sky-400">${rowNo}</td>
+              <td class="py-2 px-4 text-center">
+                <div class="table-thumb w-12 h-9 rounded-lg overflow-hidden border border-slate-700 bg-slate-950 inline-flex items-center justify-center cursor-pointer mx-auto" 
+                     onclick="openPhotoModal(${idx})" 
+                     title="Klik untuk memperbesar foto">
+                  <img src="${imgUrl}" alt="Foto #${rowNo}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/static/latest_detection.jpg';">
                 </div>
               </td>
-              <td class="font-mono text-white">${row.Timestamp || row.timestamp || '-'}</td>
-              <td class="font-mono small text-truncate text-white" style="max-width: 140px;" title="${fileName}">${fileName || '-'}</td>
-              <td>${catBadge}</td>
-              <td class="font-mono text-white">${row.Kelas_Terdeteksi || row.detected_classes || '-'}</td>
-              <td class="font-mono text-warning">${row.Confidence || row.confidence || '0.0'}</td>
-              <td class="font-mono text-info">${row.Waktu_Inferensi_ms || row.inference_time_ms || '0'} ms</td>
-              <td>${statusBadge}</td>
-              <td class="text-center">
-                <div class="d-flex align-items-center justify-content-center gap-1">
-                  <button class="btn btn-sm btn-outline-info p-1 px-2" onclick="openPhotoModal(${idx})" title="Lihat Pratinjau Foto">
-                    <i class="bi bi-eye"></i>
+              <td class="py-3 px-4 font-mono text-slate-300 text-[11px] whitespace-nowrap">${row.Timestamp || row.timestamp || '-'}</td>
+              <td class="py-3 px-4 font-mono text-slate-300 text-[11px] truncate max-w-[140px]" title="${fileName}">${fileName || '-'}</td>
+              <td class="py-3 px-4">${catBadge}</td>
+              <td class="py-3 px-4 font-mono text-slate-300 text-[11px] truncate max-w-[120px]">${row.Kelas_Terdeteksi || row.detected_classes || '-'}</td>
+              <td class="py-3 px-4 font-mono text-amber-400 text-[11px] font-semibold">${row.Confidence || row.confidence || '0.0'}</td>
+              <td class="py-3 px-4 font-mono text-sky-400 text-[11px]">${row.Waktu_Inferensi_ms || row.inference_time_ms || '0'} ms</td>
+              <td class="py-3 px-4">${statusBadge}</td>
+              <td class="py-3 px-4 text-center">
+                <div class="flex items-center justify-center gap-1.5">
+                  <button type="button" 
+                          class="p-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-500" 
+                          onclick="openPhotoModal(${idx})" 
+                          title="Lihat Pratinjau Foto" 
+                          aria-label="Lihat Foto Nomor ${rowNo}">
+                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                   </button>
-                  <button class="btn btn-sm btn-outline-danger p-1 px-2" onclick="deleteSingleLog('${fileName}', '${rowNo}')" title="Hapus Riwayat & Berkas">
-                    <i class="bi bi-trash"></i>
+                  <button type="button" 
+                          class="p-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-500" 
+                          onclick="deleteSingleLogOptimistic('${fileName}', '${rowNo}', '${rowId}')" 
+                          title="Hapus Baris & Foto" 
+                          aria-label="Hapus Baris Nomor ${rowNo}">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
               </td>
@@ -1353,15 +1313,72 @@
           `;
         }).join('');
 
-        // Update Charts Data
+        refreshIcons();
         updateChartsData(currentLogs);
 
       } catch (err) {
-        console.error('Gagal mengambil logs:', err);
+        console.warn('Load logs warning:', err.message);
       }
     }
 
-    // Modal & Delete Handlers
+    // =========================================================================
+    // 5. DEBOUNCED SEARCH FILTER (300ms)
+    // =========================================================================
+    const searchInput = document.getElementById('logSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+          const query = e.target.value.toLowerCase().trim();
+          const rows = document.querySelectorAll('#logsTableBody tr');
+          rows.forEach(tr => {
+            const text = tr.textContent.toLowerCase();
+            tr.style.display = text.includes(query) ? '' : 'none';
+          });
+        }, 300);
+      });
+    }
+
+    // =========================================================================
+    // 6. OPTIMISTIC LOG DELETION
+    // =========================================================================
+    async function deleteSingleLogOptimistic(fileName, rowNo, rowElementId) {
+      if (!confirm(`Hapus data pengujian #${rowNo} (${fileName}) beserta berkas fotonya?`)) {
+        return;
+      }
+
+      const rowEl = document.getElementById(rowElementId);
+      if (rowEl) {
+        rowEl.style.transition = 'opacity 0.25s ease';
+        rowEl.style.opacity = '0.3';
+      }
+
+      try {
+        await apiService.deleteLog(fileName, rowNo);
+        await Promise.all([loadLogsTable(), fetchStatus()]);
+      } catch (err) {
+        if (rowEl) rowEl.style.opacity = '1';
+        alert(`Gagal menghapus log: ${err.message}`);
+      }
+    }
+
+    // Clear All Logs
+    async function clearLogs() {
+      if (!confirm('Apakah Anda yakin ingin menghapus seluruh log pengujian dan seluruh foto hasil jepretan?')) {
+        return;
+      }
+      try {
+        await apiService.clearLogs();
+        await Promise.all([loadLogsTable(), fetchStatus()]);
+        alert('Seluruh data log dan berkas foto berhasil dibersihkan.');
+      } catch (err) {
+        alert(`Gagal membersihkan log: ${err.message}`);
+      }
+    }
+
+    // =========================================================================
+    // 7. PHOTO MODAL LOGIC
+    // =========================================================================
     function openPhotoModal(idx) {
       if (!currentLogs || !currentLogs[idx]) return;
       currentModalIndex = idx;
@@ -1379,23 +1396,22 @@
 
       const previewImg = document.getElementById('modalPreviewImg');
       previewImg.src = imgUrl;
-      previewImg.onerror = function() {
-        this.onerror = null;
-        this.src = '/static/latest_detection.jpg';
-      };
 
       const badgeEl = document.getElementById('modalImgBadge');
       if (isON) {
-        badgeEl.className = 'position-absolute top-0 start-0 m-2 badge bg-success px-3 py-2 fs-6 shadow';
-        badgeEl.innerHTML = '<i class="bi bi-lightbulb-fill me-1"></i> RELAY ON (LAMPU MENYALA)';
+        badgeEl.className = 'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase shadow-lg bg-emerald-500 text-white';
+        badgeEl.textContent = 'RELAY ON (LAMPU MENYALA)';
       } else {
-        badgeEl.className = 'position-absolute top-0 start-0 m-2 badge bg-secondary px-3 py-2 fs-6 shadow text-white';
-        badgeEl.innerHTML = '<i class="bi bi-lightbulb-off me-1"></i> RELAY OFF (LAMPU PADAM)';
+        badgeEl.className = 'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase shadow-lg bg-slate-800 text-slate-300';
+        badgeEl.textContent = 'RELAY OFF (LAMPU PADAM)';
       }
 
-      document.getElementById('modalMetaTime').textContent = `#${no} • ${timeStr}`;
+      document.getElementById('modalMetaTime').textContent = `#${no} \u2022 ${timeStr}`;
       document.getElementById('modalMetaCat').textContent = cat;
-      const confFormatted = typeof conf === 'number' ? (conf * 100).toFixed(1) + '%' : (String(conf).includes('%') ? conf : (parseFloat(conf) * 100).toFixed(1) + '%');
+
+      const confFormatted = typeof conf === 'number' 
+        ? (conf * 100).toFixed(1) + '%' 
+        : (String(conf).includes('%') ? conf : (parseFloat(conf) * 100).toFixed(1) + '%');
       document.getElementById('modalMetaConf').textContent = confFormatted;
       document.getElementById('modalMetaLatency').textContent = `${parseFloat(latency).toFixed(1)} ms`;
       document.getElementById('modalMetaFilename').textContent = fileName || '-';
@@ -1405,32 +1421,13 @@
       downloadBtn.href = imgUrl;
       downloadBtn.download = fileName || 'deteksi_yolov8.jpg';
 
-      const modalEl = document.getElementById('photoModal');
-      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-      modal.show();
+      const modal = document.getElementById('photoModal');
+      modal.classList.remove('hidden');
     }
 
-    async function deleteSingleLog(fileName, rowNo) {
-      if (!confirm(`Hapus data pengujian #${rowNo} (${fileName}) beserta berkas fotonya?`)) {
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/delete-log', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ file_name: fileName, no: rowNo })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          await loadLogsTable();
-          await fetchStatus();
-        } else {
-          alert('Gagal menghapus log: ' + (data.message || 'Terjadi kesalahan'));
-        }
-      } catch (err) {
-        alert('Terjadi kesalahan jaringan: ' + err.message);
-      }
+    function closePhotoModal() {
+      const modal = document.getElementById('photoModal');
+      modal.classList.add('hidden');
     }
 
     async function deleteCurrentModalLog() {
@@ -1442,27 +1439,424 @@
       if (!confirm(`Hapus foto dan data #${rowNo} (${fileName}) secara permanen?`)) return;
 
       try {
-        const res = await fetch('/api/delete-log', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ file_name: fileName, no: rowNo })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          const modalEl = document.getElementById('photoModal');
-          const modal = bootstrap.Modal.getInstance(modalEl);
-          if (modal) modal.hide();
-          await loadLogsTable();
-          await fetchStatus();
-        } else {
-          alert('Gagal menghapus log: ' + (data.message || 'Error'));
-        }
+        await apiService.deleteLog(fileName, rowNo);
+        closePhotoModal();
+        await Promise.all([loadLogsTable(), fetchStatus()]);
       } catch (err) {
-        alert('Kesalahan jaringan: ' + err.message);
+        alert(`Gagal menghapus log: ${err.message}`);
       }
     }
 
-    // Update charts based on logs
+    // Modal Keyboard Esc & Outside Click Handler
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePhotoModal();
+      }
+    });
+
+    const photoModalEl = document.getElementById('photoModal');
+    if (photoModalEl) {
+      photoModalEl.addEventListener('click', (e) => {
+        if (e.target === photoModalEl) {
+          closePhotoModal();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. ONE-CLICK SAMPLE TEST
+    // =========================================================================
+    async function runSampleTest(filename, btn) {
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = `
+        <div class="flex items-center gap-2">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-sky-400"></i>
+          <span class="text-xs text-sky-400 font-semibold">Sedang Memproses AI...</span>
+        </div>
+      `;
+      btn.disabled = true;
+      refreshIcons();
+
+      try {
+        const data = await apiService.testSample(filename);
+        await Promise.all([fetchStatus(), loadLogsTable()]);
+        alert(`Hasil Pengujian Sampel [${filename}]:\n- Kategori: ${data.category}\n- Relay: ${data.lamp_action}\n- Confidence: ${Math.round(data.confidence * 100)}%\n- Latensi: ${data.inference_time_ms.toFixed(1)} ms`);
+      } catch (err) {
+        alert(`Gagal menjalankan pengujian sampel: ${err.message}`);
+      } finally {
+        btn.innerHTML = origHtml;
+        btn.disabled = false;
+        refreshIcons();
+      }
+    }
+
+    // =========================================================================
+    // 9. FILE UPLOAD & VALIDATION (Form Validation Specialist)
+    // =========================================================================
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      if (files && files.length > 0) {
+        processUploadedFile(files[0]);
+      }
+    }
+
+    // Drag and drop events
+    const dropZone = document.getElementById('dropZone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(name => {
+        dropZone.addEventListener(name, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-sky-500', 'bg-sky-500/10');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(name => {
+        dropZone.addEventListener(name, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-sky-500', 'bg-sky-500/10');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+          processUploadedFile(files[0]);
+        }
+      });
+    }
+
+    async function processUploadedFile(file) {
+      const errorBox = document.getElementById('uploadErrorMsg');
+      const errorText = document.getElementById('uploadErrorText');
+      const statusEl = document.getElementById('uploadStatus');
+
+      // Validation 1: MIME Type Check
+      const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!validTypes.includes(file.type)) {
+        errorBox.classList.remove('hidden');
+        errorText.textContent = 'Format berkas tidak didukung. Harap unggah citra format .JPG atau .PNG.';
+        dropZone.classList.add('border-rose-500');
+        dropZone.setAttribute('aria-invalid', 'true');
+        return;
+      }
+
+      // Validation 2: File Size Check (Max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        errorBox.classList.remove('hidden');
+        errorText.textContent = 'Ukuran berkas melebihi batas 10 MB. Harap gunakan berkas citra yang lebih ringkas.';
+        dropZone.classList.add('border-rose-500');
+        dropZone.setAttribute('aria-invalid', 'true');
+        return;
+      }
+
+      // Valid: Clear errors
+      errorBox.classList.add('hidden');
+      dropZone.classList.remove('border-rose-500');
+      dropZone.removeAttribute('aria-invalid');
+
+      statusEl.innerHTML = `
+        <span class="text-sky-400 flex items-center gap-2">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+          <span>Mengunggah &amp; menganalisis citra dengan YOLOv8...</span>
+        </span>
+      `;
+      refreshIcons();
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      try {
+        const data = await apiService.detect(formData);
+        statusEl.innerHTML = `
+          <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Selesai: ${data.category.toUpperCase()} (Relay: ${data.lamp_action}, Waktu: ${data.inference_time_ms.toFixed(1)} ms)</span>
+          </span>
+        `;
+        refreshIcons();
+        await Promise.all([fetchStatus(), loadLogsTable()]);
+      } catch (err) {
+        statusEl.innerHTML = `<span class="text-rose-400 flex items-center gap-1"><i data-lucide="x-circle" class="w-4 h-4"></i> Gagal: ${err.message}</span>`;
+        refreshIcons();
+      }
+    }
+
+    // =========================================================================
+    // 10. WEBCAM SIMULATOR LOGIC
+    // =========================================================================
+    async function startWebcam() {
+      try {
+        const video = document.getElementById('webcamVideo');
+        const placeholder = document.getElementById('webcamPlaceholder');
+        const btnCapture = document.getElementById('btnCapture');
+        const btnAutoScan = document.getElementById('btnAutoScan');
+        const btnStopCam = document.getElementById('btnStopCam');
+
+        localMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+
+        video.srcObject = localMediaStream;
+        video.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+
+        btnCapture.disabled = false;
+        btnAutoScan.disabled = false;
+        btnStopCam.style.display = 'inline-flex';
+
+      } catch (err) {
+        console.warn('Browser webcam tidak diizinkan, menggunakan OpenCV fallback stream:', err);
+        tryBackendOpenCVWebcam();
+      }
+    }
+
+    function tryBackendOpenCVWebcam() {
+      const placeholder = document.getElementById('webcamPlaceholder');
+      const btnCapture = document.getElementById('btnCapture');
+      const btnStopCam = document.getElementById('btnStopCam');
+
+      placeholder.innerHTML = `
+        <img id="opencvStreamImg" src="/api/webcam_feed" class="w-full h-full object-cover rounded-xl" alt="Stream OpenCV">
+      `;
+      btnCapture.disabled = false;
+      btnStopCam.style.display = 'inline-flex';
+    }
+
+    function stopWebcam() {
+      if (autoScanTimer) {
+        clearInterval(autoScanTimer);
+        autoScanTimer = null;
+        isScanning = false;
+        document.getElementById('scanIndicator').classList.add('hidden');
+        document.getElementById('autoScanText').textContent = 'Mulai Scan Otomatis (Tiap 2 Detik)';
+      }
+
+      if (localMediaStream) {
+        localMediaStream.getTracks().forEach(track => track.stop());
+        localMediaStream = null;
+      }
+
+      const video = document.getElementById('webcamVideo');
+      const placeholder = document.getElementById('webcamPlaceholder');
+      const btnCapture = document.getElementById('btnCapture');
+      const btnAutoScan = document.getElementById('btnAutoScan');
+      const btnStopCam = document.getElementById('btnStopCam');
+
+      if (video) {
+        video.pause();
+        video.srcObject = null;
+        video.classList.add('hidden');
+      }
+
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+        placeholder.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-400 mx-auto">
+            <i data-lucide="camera-off" class="w-7 h-7"></i>
+          </div>
+          <h4 class="text-sm font-bold text-white">Kamera Laptop Belum Diaktifkan</h4>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+            Klik tombol <strong>"Buka Kamera Laptop"</strong> di bawah untuk menyalakan webcam browser Anda dan menjepret frame uji respons AI.
+          </p>
+          <button type="button" 
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-lg shadow-sky-500/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500" 
+                  onclick="startWebcam()">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Buka Kamera Laptop</span>
+          </button>
+        `;
+        refreshIcons();
+      }
+
+      if (btnCapture) btnCapture.disabled = true;
+      if (btnAutoScan) btnAutoScan.disabled = true;
+      if (btnStopCam) btnStopCam.style.display = 'none';
+
+      apiService.webcamStop();
+    }
+
+    async function captureWebcamFrame(simulateFlash = true) {
+      const video = document.getElementById('webcamVideo');
+      
+      // Fallback to OpenCV backend if local video is not running
+      if (!video || !localMediaStream) {
+        try {
+          const data = await apiService.webcamCapture();
+          updateWebcamResultBanner(data);
+          await Promise.all([fetchStatus(), loadLogsTable()]);
+        } catch (e) {
+          console.error(e);
+        }
+        return;
+      }
+
+      // Simulate ESP32 Flash (white overlay flash)
+      if (simulateFlash) {
+        const flash = document.getElementById('flashOverlay');
+        if (flash) {
+          flash.classList.remove('hidden');
+          flash.style.opacity = '0.9';
+          setTimeout(() => {
+            flash.style.opacity = '0';
+            setTimeout(() => { flash.classList.add('hidden'); }, 200);
+          }, 300);
+        }
+      }
+
+      // Capture frame to canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const formData = new FormData();
+        formData.append('image', blob, 'webcam_capture.jpg');
+
+        try {
+          const data = await apiService.detect(formData);
+          updateWebcamResultBanner(data);
+          await Promise.all([fetchStatus(), loadLogsTable()]);
+        } catch (err) {
+          console.error('Gagal inferensi webcam:', err);
+        }
+      }, 'image/jpeg', 0.85);
+    }
+
+    function updateWebcamResultBanner(data) {
+      const bannerCat = document.getElementById('webcamResultCategory');
+      const bannerRelay = document.getElementById('webcamResultRelay');
+      const bannerMetrics = document.getElementById('webcamResultMetrics');
+
+      if (bannerCat) {
+        const catStr = (data.category || '-').toUpperCase();
+        const classesStr = (data.detected_classes && data.detected_classes.length) 
+          ? ` [${data.detected_classes.join(', ')}]` 
+          : '';
+        bannerCat.textContent = catStr + classesStr;
+      }
+
+      if (bannerRelay) {
+        if (data.lamp_action === 'ON') {
+          bannerRelay.className = 'px-2 py-0.5 rounded bg-emerald-500 text-white font-bold text-[10px] animate-pulse';
+          bannerRelay.textContent = 'RELAY ON';
+        } else {
+          bannerRelay.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
+          bannerRelay.textContent = 'RELAY OFF';
+        }
+      }
+
+      if (bannerMetrics) {
+        const conf = data.confidence !== undefined ? Math.round(data.confidence * 100) : 0;
+        const lat = data.inference_time_ms ? data.inference_time_ms.toFixed(1) : '0';
+        bannerMetrics.textContent = `Confidence: ${conf}% \u2022 Waktu: ${lat} ms`;
+      }
+    }
+
+    function toggleAutoScan() {
+      const autoText = document.getElementById('autoScanText');
+      const indicator = document.getElementById('scanIndicator');
+
+      if (isScanning) {
+        clearInterval(autoScanTimer);
+        autoScanTimer = null;
+        isScanning = false;
+        indicator.classList.add('hidden');
+        autoText.textContent = 'Mulai Scan Otomatis (Tiap 2 Detik)';
+      } else {
+        isScanning = true;
+        indicator.classList.remove('hidden');
+        autoText.textContent = 'Hentikan Scan Otomatis';
+
+        captureWebcamFrame(false);
+        autoScanTimer = setInterval(() => {
+          if (localMediaStream && isScanning) {
+            captureWebcamFrame(false);
+          }
+        }, 2000);
+      }
+    }
+
+    // Spacebar Trigger for Camera Capture
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && localMediaStream && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        captureWebcamFrame(true);
+      }
+    });
+
+    // =========================================================================
+    // 11. CHART.JS INITIALIZATION & UPDATES
+    // =========================================================================
+    function initCharts() {
+      const ctxCat = document.getElementById('categoryChart');
+      const ctxLat = document.getElementById('latencyChart');
+
+      if (ctxCat) {
+        categoryChartInstance = new Chart(ctxCat, {
+          type: 'doughnut',
+          data: {
+            labels: ['Manusia', 'Hewan', 'Kendaraan', 'Kosong'],
+            datasets: [{
+              data: [1, 0, 0, 0],
+              backgroundColor: ['#10b981', '#f59e0b', '#0284c7', '#64748b'],
+              borderWidth: 2,
+              borderColor: '#0f172a'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { color: '#cbd5e1', font: { size: 11, family: '"Plus Jakarta Sans"' } }
+              }
+            }
+          }
+        });
+      }
+
+      if (ctxLat) {
+        latencyChartInstance = new Chart(ctxLat, {
+          type: 'bar',
+          data: {
+            labels: ['Manusia', 'Hewan', 'Kendaraan', 'Kosong'],
+            datasets: [{
+              label: 'Waktu Inferensi Rata-Rata (ms)',
+              data: [130, 125, 140, 110],
+              backgroundColor: ['#34d399', '#fbbf24', '#38bdf8', '#94a3b8'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                ticks: { color: '#94a3b8', font: { size: 10 } },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+              },
+              y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Milidetik (ms)', color: '#38bdf8', font: { size: 10 } },
+                ticks: { color: '#94a3b8', font: { size: 10 } },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+              }
+            },
+            plugins: {
+              legend: {
+                labels: { color: '#cbd5e1', font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
     function updateChartsData(logs) {
       if (!categoryChartInstance) return;
 
@@ -1505,326 +1899,19 @@
       }
     }
 
-    // Filter Logs Table
-    function filterLogsTable() {
-      const q = document.getElementById('logSearchInput').value.toLowerCase();
-      const rows = document.querySelectorAll('#logsTableBody tr');
-      rows.forEach(tr => {
-        const text = tr.textContent.toLowerCase();
-        tr.style.display = text.includes(q) ? '' : 'none';
-      });
-    }
-
-    // Run One-Click Sample Test
-    async function runSampleTest(filename, btn) {
-      const origHtml = btn.innerHTML;
-      btn.innerHTML = '<span>Memproses AI...</span> <span class="spinner-border spinner-border-sm"></span>';
-      btn.disabled = true;
-
-      try {
-        const res = await fetch('/api/test-sample', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filename })
-        });
-        const data = await res.json();
-        
-        // Refresh status & logs
-        await fetchStatus();
-        await loadLogsTable();
-
-        alert(`Hasil Pengujian [${filename}]:\n- Kategori: ${data.category}\n- Relay: ${data.lamp_action}\n- Confidence: ${data.confidence}\n- Waktu: ${data.inference_time_ms.toFixed(1)} ms`);
-      } catch (err) {
-        alert('Gagal menjalankan pengujian sampel: ' + err.message);
-      } finally {
-        btn.innerHTML = origHtml;
-        btn.disabled = false;
-      }
-    }
-
-    // Drag & Drop Upload
-    const dropZone = document.getElementById('dropZone');
-    ['dragenter', 'dragover'].forEach(eventName => {
-      dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }, false);
-    });
-    ['dragleave', 'drop'].forEach(eventName => {
-      dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }, false);
-    });
-    dropZone.addEventListener('drop', (e) => {
-      const files = e.dataTransfer.files;
-      if (files.length) handleFileUpload(files[0]);
-    });
-
     // =========================================================================
-    // WEBCAM SIMULATOR LOGIC (LAPTOP CAMERA)
+    // 12. INITIALIZATION ON DOM READY
     // =========================================================================
-    let localMediaStream = null;
-    let autoScanTimer = null;
-    let isScanning = false;
-
-    async function startWebcam() {
-      try {
-        const video = document.getElementById('webcamVideo');
-        const placeholder = document.getElementById('webcamPlaceholder');
-        const btnCapture = document.getElementById('btnCapture');
-        const btnAutoScan = document.getElementById('btnAutoScan');
-        const btnStopCam = document.getElementById('btnStopCam');
-
-        localMediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false
-        });
-
-        video.srcObject = localMediaStream;
-        video.style.display = 'block';
-        placeholder.style.display = 'none';
-
-        btnCapture.disabled = false;
-        btnAutoScan.disabled = false;
-        btnStopCam.style.display = 'inline-block';
-
-      } catch (err) {
-        console.warn('Browser webcam tidak diizinkan atau gagal, mencoba backend OpenCV fallback:', err);
-        tryBackendOpenCVWebcam();
-      }
-    }
-
-    function tryBackendOpenCVWebcam() {
-      const video = document.getElementById('webcamVideo');
-      const placeholder = document.getElementById('webcamPlaceholder');
-      const btnCapture = document.getElementById('btnCapture');
-      const btnStopCam = document.getElementById('btnStopCam');
-
-      placeholder.innerHTML = `
-        <img id="opencvStreamImg" src="/api/webcam_feed" class="w-100 rounded" style="max-height: 360px; object-fit: contain;">
-      `;
-      btnCapture.disabled = false;
-      btnStopCam.style.display = 'inline-block';
-    }
-
-    function stopWebcam() {
-      if (autoScanTimer) {
-        clearInterval(autoScanTimer);
-        autoScanTimer = null;
-        isScanning = false;
-        const scanInd = document.getElementById('scanIndicator');
-        if (scanInd) scanInd.style.display = 'none';
-        const btnAuto = document.getElementById('btnAutoScan');
-        if (btnAuto) {
-          btnAuto.className = 'btn btn-outline-warning fw-semibold py-2';
-          btnAuto.innerHTML = '<i class="bi bi-repeat me-1"></i> Mulai Scan Otomatis (Tiap 2 Detik)';
-        }
-      }
-
-      if (localMediaStream) {
-        localMediaStream.getTracks().forEach(track => track.stop());
-        localMediaStream = null;
-      }
-
-      const video = document.getElementById('webcamVideo');
-      const placeholder = document.getElementById('webcamPlaceholder');
-      const btnCapture = document.getElementById('btnCapture');
-      const btnAutoScan = document.getElementById('btnAutoScan');
-      const btnStopCam = document.getElementById('btnStopCam');
-
-      if (video) {
-        video.pause();
-        video.srcObject = null;
-        video.style.display = 'none';
-      }
-      if (placeholder) {
-        placeholder.style.display = 'block';
-        placeholder.innerHTML = `
-          <i class="bi bi-camera-video-off text-muted fs-1 d-block mb-3"></i>
-          <h6 class="text-white fw-bold mb-2">Kamera Laptop Belum Diaktifkan</h6>
-          <p class="small text-muted mb-3" style="max-width: 440px; margin: 0 auto; line-height: 1.6;">
-            Klik tombol <strong>"Buka Kamera Laptop"</strong> di bawah untuk menyalakan webcam. Anda dapat menjepret frame untuk menguji respons deteksi AI secara langsung tanpa mikrokontroler fisik.
-          </p>
-          <button class="btn btn-glow-primary px-4 py-2" onclick="startWebcam()">
-            <i class="bi bi-play-circle-fill"></i> Buka Kamera Laptop
-          </button>
-        `;
-      }
-      if (btnCapture) btnCapture.disabled = true;
-      if (btnAutoScan) btnAutoScan.disabled = true;
-      if (btnStopCam) btnStopCam.style.display = 'none';
-
-      // Call backend to stop OpenCV camera as well
-      fetch('/api/webcam_stop', { method: 'POST' }).catch(() => {});
-    }
-
-    async function captureWebcamFrame(simulateFlash = true) {
-      const video = document.getElementById('webcamVideo');
-      if (!video || !localMediaStream) {
-        // Fallback to OpenCV backend
-        try {
-          const res = await fetch('/api/webcam_capture', { method: 'POST' });
-          const data = await res.json();
-          updateWebcamResultBanner(data);
-          await fetchStatus();
-          await loadLogsTable();
-        } catch (e) {
-          console.error(e);
-        }
-        return;
-      }
-
-      // Simulate ESP32-S3 Flash (white overlay)
-      if (simulateFlash) {
-        const flash = document.getElementById('flashOverlay');
-        if (flash) {
-          flash.style.display = 'block';
-          flash.style.opacity = '0.9';
-          setTimeout(() => {
-            flash.style.opacity = '0';
-            setTimeout(() => { flash.style.display = 'none'; }, 200);
-          }, 300);
-        }
-      }
-
-      // Capture frame to canvas
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const formData = new FormData();
-        formData.append('image', blob, 'webcam_capture.jpg');
-
-        try {
-          const res = await fetch('/api/detect', {
-            method: 'POST',
-            body: formData
-          });
-          const data = await res.json();
-
-          updateWebcamResultBanner(data);
-          await fetchStatus();
-          await loadLogsTable();
-
-        } catch (err) {
-          console.error('Gagal inferensi webcam:', err);
-        }
-      }, 'image/jpeg', 0.85);
-    }
-
-    function updateWebcamResultBanner(data) {
-      const bannerCat = document.getElementById('webcamResultCategory');
-      const bannerRelay = document.getElementById('webcamResultRelay');
-      const bannerMetrics = document.getElementById('webcamResultMetrics');
-
-      if (bannerCat) {
-        const catStr = (data.category || '-').toUpperCase();
-        const classesStr = (data.detected_classes && data.detected_classes.length) ? ` [${data.detected_classes.join(', ')}]` : '';
-        bannerCat.textContent = catStr + classesStr;
-      }
-
-      if (bannerRelay) {
-        if (data.lamp_action === 'ON') {
-          bannerRelay.className = 'badge bg-success';
-          bannerRelay.textContent = 'RELAY ON';
-        } else {
-          bannerRelay.className = 'badge bg-secondary text-white';
-          bannerRelay.textContent = 'RELAY OFF';
-        }
-      }
-
-      if (bannerMetrics) {
-        const conf = data.confidence !== undefined ? Math.round(data.confidence * 100) : 0;
-        const lat = data.inference_time_ms ? data.inference_time_ms.toFixed(1) : '0';
-        bannerMetrics.textContent = `Confidence: ${conf}% • Waktu: ${lat} ms`;
-      }
-    }
-
-    function toggleAutoScan() {
-      const btn = document.getElementById('btnAutoScan');
-      const indicator = document.getElementById('scanIndicator');
-
-      if (isScanning) {
-        clearInterval(autoScanTimer);
-        autoScanTimer = null;
-        isScanning = false;
-        if (indicator) indicator.style.display = 'none';
-        if (btn) {
-          btn.className = 'btn btn-outline-warning fw-semibold py-2';
-          btn.innerHTML = '<i class="bi bi-repeat me-1"></i> Mulai Scan Otomatis (Tiap 2 Detik)';
-        }
-      } else {
-        isScanning = true;
-        if (indicator) indicator.style.display = 'block';
-        if (btn) {
-          btn.className = 'btn btn-warning fw-bold py-2 text-dark';
-          btn.innerHTML = '<i class="bi bi-stop-circle-fill me-1"></i> Hentikan Scan Otomatis';
-        }
-
-        // Immediate first scan
-        captureWebcamFrame(false);
-        // Interval scan every 2 seconds
-        autoScanTimer = setInterval(() => {
-          if (localMediaStream && isScanning) {
-            captureWebcamFrame(false);
-          }
-        }, 2000);
-      }
-    }
-
-    // Keyboard Spacebar trigger
-    document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && localMediaStream && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        captureWebcamFrame(true);
-      }
-    });
-
-    async function handleFileUpload(file) {
-      if (!file) return;
-      const statusEl = document.getElementById('uploadStatus');
-      statusEl.innerHTML = '<span class="text-info"><i class="bi bi-hourglass-split"></i> Mengunggah & menganalisis citra...</span>';
-
-      const formData = new FormData();
-      formData.append('image', file);
-
-      try {
-        const res = await fetch('/api/detect', {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        
-        statusEl.innerHTML = `<span class="text-success fw-bold"><i class="bi bi-check-circle"></i> Selesai: ${data.category.toUpperCase()} (Relay: ${data.lamp_action}, Waktu: ${data.inference_time_ms.toFixed(1)}ms)</span>`;
-        
-        await fetchStatus();
-        await loadLogsTable();
-      } catch (err) {
-        statusEl.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle"></i> Gagal: ${err.message}</span>`;
-      }
-    }
-
-    // Clear Logs
-    async function clearLogs() {
-      if (!confirm('Apakah Anda yakin ingin menghapus seluruh log pengujian?')) return;
-      try {
-        const res = await fetch('/api/clear-logs', { method: 'POST' });
-        if (res.ok) {
-          await loadLogsTable();
-          await fetchStatus();
-          alert('Log pengujian berhasil dibersihkan.');
-        }
-      } catch (err) {
-        alert('Gagal membersihkan log: ' + err.message);
-      }
-    }
-
-    // Initialize Dashboard on Load
     document.addEventListener('DOMContentLoaded', () => {
+      refreshIcons();
+      updateClock();
+      setInterval(updateClock, 1000);
       initCharts();
-      fetchStatus();
-      loadLogsTable();
 
-      // Polling updates every 3 seconds
+      // Initial Fetch
+      manualRefreshAll();
+
+      // Periodic Background Re-validation (every 3 seconds)
       setInterval(() => {
         fetchStatus();
         loadLogsTable();

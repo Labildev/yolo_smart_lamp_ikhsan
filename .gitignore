@@ -34,6 +34,7 @@ Desktop.ini
 # YOLO Training Artifacts
 runs/
 runs_lampu_pintar/
+server/data/Ultralytics/
 *.engine
 *.onnx
 

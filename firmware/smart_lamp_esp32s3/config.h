@@ -12,12 +12,12 @@
 #define WIFI_PASSWORD   "PASSWORD_WIFI_ANDA"
 
 // --- 2. Konfigurasi Server (Server Lokal maupun Cloud Hosting) ---
-// OPSI A (Cloud Hosting): Jika server di-hosting di internet (cPanel Rumahweb, Render, VPS, ngrok):
-// Masukkan URL endpoint lengkap (contoh: "https://ikhsan.mhsfikom.my.id/api/detect")
-// Catatan: Jika baris ini diisi, firmware OTOMATIS menggunakan URL Cloud ini!
-#define CLOUD_SERVER_URL  ""  // Isi dengan "https://ikhsan.mhsfikom.my.id/api/detect" jika sudah online
+// OPSI A (Cloud Hosting): Server produksi online di cPanel Rumahweb:
+// URL endpoint lengkap: "https://ikhsan.mhsfikom.my.id/api/detect"
+// Catatan: Kosongkan ("") jika ingin beralih sementara ke server lokal (Opsi B).
+#define CLOUD_SERVER_URL  "https://ikhsan.mhsfikom.my.id/api/detect"
 
-// OPSI B (Lokal Laptop): Digunakan jika CLOUD_SERVER_URL di atas kosong ("")
+// OPSI B (Lokal Laptop): Digunakan hanya jika CLOUD_SERVER_URL di atas kosong ("")
 // Masukkan IP Address Laptop/PC Anda di jaringan lokal (cek via 'ipconfig' di CMD)
 #define SERVER_HOST     "192.168.1.100"
 #define SERVER_PORT     5000
@@ -40,7 +40,7 @@
 
 // --- 5. Parameter Waktu / Pewaktuan Sistem (Sesuai TRD Sub-bab 3.3) ---
 #define FLASH_WARMUP_MS     500     // Jeda nyala lampu flash sebelum jepret kamera
-#define HTTP_TIMEOUT_MS     5000    // Batas waktu tunggu koneksi HTTP POST (Fail-Safe)
+#define HTTP_TIMEOUT_MS     15000   // Batas waktu tunggu koneksi HTTPS POST ke Cloud (15 detik, Fail-Safe)
 #define MAIN_LIGHT_HOLD_MS  10000   // Durasi dasar nyala lampu utama (10 detik)
 #define COOLDOWN_MS         3000    // Waktu tenang setelah siklus selesai (hindari false re-trigger)
 

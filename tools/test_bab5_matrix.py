@@ -34,8 +34,11 @@ def run_test_scenario(scenario_code, description, image_filename, expected_lamp_
         response = requests.post(
             SERVER_URL,
             data=img_bytes,
-            headers={"Content-Type": "image/jpeg"},
-            timeout=5.0
+            headers={
+                "Content-Type": "image/jpeg",
+                "User-Agent": "ESP32-S3-CAM-SmartLamp/1.0"
+            },
+            timeout=15.0
         )
         latency_ms = (time.time() - start_time) * 1000
 
@@ -81,7 +84,7 @@ def main():
 
     # 1. Cek konektivitas server
     try:
-        r = requests.get(f"{SERVER_BASE}/api/status", timeout=5.0)
+        r = requests.get(f"{SERVER_BASE}/api/status", timeout=10.0)
         if r.status_code != 200:
             print(f"[ERROR] Server di {SERVER_BASE} tidak merespons normal. Periksa apakah server sudah aktif.")
             return

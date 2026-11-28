@@ -16,6 +16,8 @@
 // Prototipe Fungsi
 void setRelay(bool state);
 bool initCamera();
+String getServerEndpointUrl();
+void checkServerHealth();
 bool sendImageToServer(camera_fb_t *fb, String &responseBody);
 bool parseLampAction(const String &jsonResponse);
 
@@ -63,6 +65,8 @@ void setup() {
   Serial.print("[WIFI] Menghubungkan ke: ");
   Serial.println(WIFI_SSID);
   WiFi.mode(WIFI_STA);
+  WiFi.persistent(false);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   int wifiAttempts = 0;
@@ -76,17 +80,23 @@ void setup() {
     Serial.println("\n[WIFI] Berhasil terhubung!");
     Serial.print("[WIFI] IP ESP32-S3: ");
     Serial.println(WiFi.localIP());
+    checkServerHealth();
   } else {
-    Serial.println("\n[WIFI-WARN] Belum terhubung ke Wi-Fi. Sistem tetap siaga.");
+    Serial.println("\n[WIFI-WARN] Belum terhubung ke Wi-Fi. Sistem akan mencoba menghubungkan ulang secara berkala.");
   }
 
   Serial.println("[STATUS] Mode Siaga (Idle). Menunggu pemicu Sensor PIR...");
 }
 
 void loop() {
-  // Pastikan koneksi Wi-Fi tetap aktif jika terputus
+  // Pastikan koneksi Wi-Fi tetap aktif tanpa membanjiri reconnect setiap 50 ms
+  static unsigned long lastWifiReconnectMs = 0;
   if (WiFi.status() != WL_CONNECTED) {
-    WiFi.reconnect();
+    if (millis() - lastWifiReconnectMs >= 10000) {
+      lastWifiReconnectMs = millis();
+      Serial.println("[WIFI] Koneksi terputus, mencoba menghubungkan ulang...");
+      WiFi.reconnect();
+    }
   }
 
   // Baca status sensor PIR HC-SR505
@@ -158,6 +168,7 @@ void loop() {
 
       // Hitung durasi nyala dasar 10 detik dengan pengecekan Auto-Extend
       unsigned long startTime = millis();
+      unsigned long lastExtendLogMs = 0;
       unsigned long duration = MAIN_LIGHT_HOLD_MS;
 
       while (millis() - startTime < duration) {
@@ -167,7 +178,10 @@ void loop() {
         // Jika sensor PIR masih mendeteksi gerakan menjelang durasi habis, perpanjang waktu!
         if (digitalRead(PIR_PIN) == HIGH) {
           startTime = millis(); // Reset penghitung waktu mundur
-          Serial.println("[AUTO-EXTEND] PIR masih HIGH! Durasi nyala diperpanjang...");
+          if (millis() - lastExtendLogMs >= 2000) {
+            lastExtendLogMs = millis();
+            Serial.println("[AUTO-EXTEND] PIR masih HIGH! Durasi nyala diperpanjang...");
+          }
         }
       }
 
@@ -251,19 +265,55 @@ bool initCamera() {
   return (err == ESP_OK);
 }
 
+// Menentukan URL endpoint tujuan (/api/detect) dari CLOUD_SERVER_URL atau host lokal
+String getServerEndpointUrl() {
+  String cloudUrl = String(CLOUD_SERVER_URL);
+  cloudUrl.trim();
+  if (cloudUrl.length() > 0) {
+    return cloudUrl;
+  }
+  return "http://" + String(SERVER_HOST) + ":" + String(SERVER_PORT) + String(SERVER_ENDPOINT);
+}
+
+// Memverifikasi konektivitas HTTPS/HTTP ke web server saat startup
+void checkServerHealth() {
+  String detectUrl = getServerEndpointUrl();
+  String healthUrl = detectUrl;
+  healthUrl.replace("/api/detect", "/api/health");
+
+  HTTPClient http;
+  WiFiClientSecure secureClient;
+  WiFiClient regularClient;
+
+  Serial.println("[HEALTH] Mengecek koneksi ke web server: " + healthUrl);
+
+  if (healthUrl.startsWith("https://")) {
+    secureClient.setInsecure();
+    http.begin(secureClient, healthUrl);
+  } else {
+    http.begin(regularClient, healthUrl);
+  }
+
+  http.setReuse(false);
+  http.setTimeout(HTTP_TIMEOUT_MS);
+  http.setUserAgent("ESP32-S3-CAM-SmartLamp/1.0");
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+
+  int httpCode = http.GET();
+  if (httpCode == HTTP_CODE_OK) {
+    Serial.println("[HEALTH-OK] Web server terhubung & siap menerima citra: " + http.getString());
+  } else if (httpCode > 0) {
+    Serial.printf("[HEALTH-WARN] Server merespons kode %d: %s\n", httpCode, http.getString().c_str());
+  } else {
+    Serial.printf("[HEALTH-ERR] Gagal menghubungi web server: %s\n", http.errorToString(httpCode).c_str());
+  }
+  http.end();
+}
+
 // Mengirim raw bytes JPEG via HTTP/HTTPS POST ke Server (Lokal maupun Cloud Hosting)
 bool sendImageToServer(camera_fb_t *fb, String &responseBody) {
   HTTPClient http;
-  String serverUrl = "";
-
-  String cloudUrl = String(CLOUD_SERVER_URL);
-  cloudUrl.trim();
-
-  if (cloudUrl.length() > 0) {
-    serverUrl = cloudUrl;
-  } else {
-    serverUrl = "http://" + String(SERVER_HOST) + ":" + String(SERVER_PORT) + String(SERVER_ENDPOINT);
-  }
+  String serverUrl = getServerEndpointUrl();
 
   Serial.println("[HTTP] Menghubungi endpoint: " + serverUrl);
 
@@ -272,14 +322,18 @@ bool sendImageToServer(camera_fb_t *fb, String &responseBody) {
   WiFiClient regularClient;
 
   if (isHttps) {
-    // Terima sertifikat SSL cloud otomatis (Render, Railway, Cloudflare, Let's Encrypt)
+    // Terima sertifikat SSL cloud otomatis (cPanel Let's Encrypt / AutoSSL / Cloudflare)
     secureClient.setInsecure();
     http.begin(secureClient, serverUrl);
   } else {
     http.begin(regularClient, serverUrl);
   }
 
+  // Matikan keep-alive reuse agar soket TLS baru selalu bersih pada tiap pemicu PIR
+  http.setReuse(false);
   http.setTimeout(HTTP_TIMEOUT_MS);
+  http.setUserAgent("ESP32-S3-CAM-SmartLamp/1.0");
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
   http.addHeader("Content-Type", "image/jpeg");
 
   int httpCode = http.POST(fb->buf, fb->len);
@@ -290,7 +344,7 @@ bool sendImageToServer(camera_fb_t *fb, String &responseBody) {
       http.end();
       return true;
     } else {
-      Serial.printf("[HTTP] Server merespons dengan kode status: %d\n", httpCode);
+      Serial.printf("[HTTP] Server merespons dengan kode status %d: %s\n", httpCode, http.getString().c_str());
     }
   } else {
     Serial.printf("[HTTP] Gagal kirim / Timeout: %s\n", http.errorToString(httpCode).c_str());
@@ -300,15 +354,15 @@ bool sendImageToServer(camera_fb_t *fb, String &responseBody) {
   return false;
 }
 
-// Parser sederhana tanpa ketergantungan library tambahan
-// Mengecek apakah respons JSON mengandung '"lamp_action":"ON"' atau '"lamp_action": "ON"'
+// Parser JSON ringan tanpa ketergantungan library tambahan
+// Normalisasi spasi/huruf kecil agar tahan terhadap variasi format JSON server
 bool parseLampAction(const String &jsonResponse) {
-  if (jsonResponse.indexOf("\"lamp_action\":\"ON\"") != -1 ||
-      jsonResponse.indexOf("\"lamp_action\": \"ON\"") != -1 ||
-      jsonResponse.indexOf("\"lamp_action\": \"on\"") != -1 ||
-      jsonResponse.indexOf("\"lamp_action\":\"on\"") != -1) {
-    return true;
-  }
-  return false;
+  String clean = jsonResponse;
+  clean.toLowerCase();
+  clean.replace(" ", "");
+  clean.replace("\n", "");
+  clean.replace("\r", "");
+  clean.replace("\t", "");
+  return (clean.indexOf("\"lamp_action\":\"on\"") != -1);
 }
 

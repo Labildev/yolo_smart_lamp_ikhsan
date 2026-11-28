@@ -9,7 +9,7 @@ import sys
 import time
 import requests
 
-SERVER_URL = os.environ.get("SERVER_URL", "http://localhost:5000/api/detect")
+SERVER_URL = os.environ.get("SERVER_URL", "https://ikhsan.mhsfikom.my.id/api/detect")
 
 def simulate_esp32_post(image_path, server_url=None):
     """
@@ -30,15 +30,18 @@ def simulate_esp32_post(image_path, server_url=None):
         img_bytes = f.read()
 
     print(f"[SIMULASI ESP32-S3] Ukuran citra: {len(img_bytes)} bytes")
-    print(f"[SIMULASI ESP32-S3] Mengirim HTTP POST ke: {url} (Timeout 5000ms)...")
+    print(f"[SIMULASI ESP32-S3] Mengirim HTTP POST ke: {url} (Timeout 15000ms)...")
 
     start_time = time.time()
     try:
         response = requests.post(
             url,
             data=img_bytes,
-            headers={"Content-Type": "image/jpeg"},
-            timeout=5.0
+            headers={
+                "Content-Type": "image/jpeg",
+                "User-Agent": "ESP32-S3-CAM-SmartLamp/1.0"
+            },
+            timeout=15.0
         )
         total_time_ms = (time.time() - start_time) * 1000
 
@@ -117,7 +120,8 @@ if __name__ == "__main__":
         print("  python simulate_esp32.py [opsional_path_gambar.jpg] [opsional_url_server]")
         print("Contoh:")
         print("  python simulate_esp32.py sample_images/uji_manusia.jpg")
-        print("  python simulate_esp32.py https://smart-lamp.onrender.com/api/detect")
+        print("  python simulate_esp32.py sample_images/uji_manusia.jpg http://localhost:5000/api/detect")
+        print("  python simulate_esp32.py sample_images/uji_manusia.jpg https://ikhsan.mhsfikom.my.id/api/detect")
         sys.exit(1)
 
     simulate_esp32_post(test_file, SERVER_URL)

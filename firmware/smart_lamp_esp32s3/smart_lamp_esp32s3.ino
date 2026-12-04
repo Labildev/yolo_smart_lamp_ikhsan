@@ -4,6 +4,7 @@
 // Judul      : Implementasi Sistem Kendali Lampu Pintar Menggunakan Deep Learning
 //              Untuk Deteksi dan Pelacakan Objek Yang Melintas
 // Deskripsi  : Firmware ESP32-S3-CAM (ESP32-S3 N16R8: 16MB Flash + 8MB OPI PSRAM)
+//              Versi Optimal: Keep-Alive HTTPS, No-Sleep Wi-Fi, Debounce Anti-Noise PIR
 // ==============================================================================
 
 #include "esp_camera.h"
@@ -13,9 +14,27 @@
 #include "config.h"
 #include "camera_pins.h"
 
+// Proteksi Compile-Time: Cegah konflik GPIO PIR dengan pin kamera atau Relay
+#if (PIR_PIN == PCLK_GPIO_NUM) || (PIR_PIN == XCLK_GPIO_NUM) || (PIR_PIN == VSYNC_GPIO_NUM) || (PIR_PIN == HREF_GPIO_NUM) || (PIR_PIN == SIOD_GPIO_NUM) || (PIR_PIN == SIOC_GPIO_NUM)
+  #error "KONFLIK PIN KAMERA: PIR_PIN tidak boleh memakai pin kamera OV2640 (GPIO 13 adalah PCLK!). Pindahkan PIR_PIN ke GPIO 21 (atau 1, 2, 47)."
+#endif
+#if (PIR_PIN == RELAY_PIN)
+  #error "KONFLIK PIN: PIR_PIN tidak boleh sama dengan RELAY_PIN!"
+#endif
+
+// Klien HTTP/TLS Persisten (Keep-Alive untuk memangkas waktu TLS handshake berulang)
+WiFiClientSecure globalSecureClient;
+WiFiClient globalRegularClient;
+HTTPClient globalHttp;
+
+// Status kesiapan sensor PIR (mencegah re-trigger palsu saat pulsa HIGH lama belum turun)
+bool pirArmed = false;
+
 // Prototipe Fungsi
 void setRelay(bool state);
 bool initCamera();
+void calibratePIR();
+bool isPirMotionConfirmed(unsigned long confirmMs);
 String getServerEndpointUrl();
 void checkServerHealth();
 bool sendImageToServer(camera_fb_t *fb, String &responseBody);
@@ -24,10 +43,10 @@ bool parseLampAction(const String &jsonResponse);
 void setup() {
   Serial.begin(115200);
 
-  // Tunggu koneksi Serial Monitor (berguna jika menggunakan USB CDC native ESP32-S3)
+  // Tunggu koneksi Serial Monitor (maks 1.5 detik agar booting tetap cepat)
   unsigned long startWait = millis();
-  while (!Serial && (millis() - startWait < 2000));
-  delay(300);
+  while (!Serial && (millis() - startWait < 1500));
+  delay(200);
 
   Serial.println("\n=======================================================");
   Serial.println("  SISTEM KENDALI LAMPU PINTAR ESP32-S3 N16R8 (YOLOv8)");
@@ -42,7 +61,7 @@ void setup() {
     Serial.printf("[INFO HW] PSRAM Size: %u MB (Octal PSRAM R8 Aktif)\n", ESP.getPsramSize() / (1024 * 1024));
     Serial.printf("[INFO HW] Free PSRAM: %u KB\n", ESP.getFreePsram() / 1024);
   } else {
-    Serial.println("[WARN HW] PSRAM belum aktif! Pastikan di Arduino IDE pilih Tools -> PSRAM: 'OPI PSRAM'.");
+    Serial.println("[WARN HW] PSRAM belum aktif! Di Arduino IDE pilih Tools -> PSRAM: 'OPI PSRAM'.");
   }
 
   // 1. Inisialisasi Pin Relay & Sensor PIR
@@ -50,28 +69,30 @@ void setup() {
   setRelay(false); // Pastikan relay selalu OFF saat booting (Fail-Safe)
 
   pinMode(PIR_PIN, INPUT_PULLDOWN);
+  Serial.printf("[INFO PIN] Relay: GPIO %d | PIR: GPIO %d\n", RELAY_PIN, PIR_PIN);
 
   // 2. Inisialisasi Modul Kamera OV2640 dengan Buffer Octal PSRAM (R8)
   if (!initCamera()) {
     Serial.println("[ERROR] Gagal inisialisasi modul kamera OV2640!");
-    Serial.println("[ERROR] Periksa kabel pita kamera atau pastikan PSRAM OPI sudah diaktifkan.");
+    Serial.println("[ERROR] Periksa kabel pita kamera atau pastikan PSRAM 'OPI PSRAM' aktif.");
     while (true) {
       delay(1000);
     }
   }
-  Serial.println("[OK] Kamera OV2640 berhasil diinisialisasi (VGA 640x480).");
+  Serial.printf("[OK] Kamera OV2640 aktif (VGA 640x480, JPEG Quality=%d).\n", JPEG_QUALITY_PSRAM);
 
-  // 3. Menghubungkan ke Jaringan Wi-Fi Lokal
+  // 3. Menghubungkan ke Jaringan Wi-Fi Lokal (Non-Sleep untuk Latensi Minimal)
   Serial.print("[WIFI] Menghubungkan ke: ");
   Serial.println(WIFI_SSID);
   WiFi.mode(WIFI_STA);
   WiFi.persistent(false);
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false); // Matikan modem sleep agar pengiriman JPEG & respons server instan
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   int wifiAttempts = 0;
   while (WiFi.status() != WL_CONNECTED && wifiAttempts < 30) {
-    delay(500);
+    delay(400);
     Serial.print(".");
     wifiAttempts++;
   }
@@ -80,16 +101,20 @@ void setup() {
     Serial.println("\n[WIFI] Berhasil terhubung!");
     Serial.print("[WIFI] IP ESP32-S3: ");
     Serial.println(WiFi.localIP());
+    Serial.printf("[WIFI] Kekuatan Sinyal (RSSI): %d dBm\n", WiFi.RSSI());
     checkServerHealth();
   } else {
-    Serial.println("\n[WIFI-WARN] Belum terhubung ke Wi-Fi. Sistem akan mencoba menghubungkan ulang secara berkala.");
+    Serial.println("\n[WIFI-WARN] Belum terhubung ke Wi-Fi. Sistem akan mencoba ulang secara berkala.");
   }
+
+  // 4. Stabilisasi Awal Sensor PIR (Mencegah false-trigger sesaat setelah nyala)
+  calibratePIR();
 
   Serial.println("[STATUS] Mode Siaga (Idle). Menunggu pemicu Sensor PIR...");
 }
 
 void loop() {
-  // Pastikan koneksi Wi-Fi tetap aktif tanpa membanjiri reconnect setiap 50 ms
+  // Pastikan koneksi Wi-Fi tetap aktif tanpa membanjiri reconnect
   static unsigned long lastWifiReconnectMs = 0;
   if (WiFi.status() != WL_CONNECTED) {
     if (millis() - lastWifiReconnectMs >= 10000) {
@@ -99,31 +124,56 @@ void loop() {
     }
   }
 
-  // Baca status sensor PIR HC-SR505
-  int pirState = digitalRead(PIR_PIN);
+  // State Machine Anti-Retrigger PIR:
+  // Jika siklus baru saja selesai atau PIR masih HIGH dari deteksi sebelumnya,
+  // tunggu sampai output PIR kembali LOW stabil sebelum siap mendeteksi lagi.
+  static unsigned long pirHighWaitStartMs = 0;
+  static bool pirStuckWarned = false;
 
-  if (pirState == HIGH) {
+  if (!pirArmed) {
+    if (digitalRead(PIR_PIN) == LOW) {
+      delay(120);
+      if (digitalRead(PIR_PIN) == LOW) {
+        pirArmed = true;
+        pirHighWaitStartMs = 0;
+        pirStuckWarned = false;
+        Serial.println("[STATUS] PIR kembali LOW -> Mode Siaga Aktif.");
+      }
+    } else {
+      if (pirHighWaitStartMs == 0) {
+        pirHighWaitStartMs = millis();
+      } else if (!pirStuckWarned && (millis() - pirHighWaitStartMs > 15000)) {
+        pirStuckWarned = true;
+        Serial.println("[PIR-WARN] Sinyal PIR masih HIGH >15 detik! Cek potensiometer Sensitivity/Time Delay atau kabel sensor.");
+      }
+    }
+    delay(30);
+    return;
+  }
+
+  // Baca & validasi sensor PIR dengan debounce anti-noise (mengabaikan spike < 80ms)
+  if (digitalRead(PIR_PIN) == HIGH && isPirMotionConfirmed(PIR_DEBOUNCE_MS)) {
+    unsigned long cycleStartMs = millis();
     Serial.println("\n-------------------------------------------------------");
-    Serial.println("[PIR] Gerakan terdeteksi! (PIR Sinyal HIGH)");
+    Serial.println("[PIR] Gerakan valid terdeteksi! (Terkonfirmasi)");
 
     // -------------------------------------------------------------------------
-    // TAHAP 1 & 2: FLASH LAMPU KILAT & AMBIL CITRA (PRD Sub-bab 1.3)
+    // TAHAP 1 & 2: FLASH LAMPU KILAT & AMBIL CITRA CEPAT
     // -------------------------------------------------------------------------
-    Serial.println("[FLASH] Mengaktifkan lampu kilat (500 ms)...");
     setRelay(true);             // Nyalakan lampu 12V sebagai flash
-    delay(FLASH_WARMUP_MS);     // Jeda 500 ms agar eksposur kamera stabil
+    delay(FLASH_WARMUP_MS);     // Jeda stabilisasi eksposur kamera (250 ms)
 
-    Serial.println("[CAMERA] Menangkap 1 frame citra (JPEG)...");
-    // Buang 1 buffer frame lama di DMA pool agar frame yang diambil 100% tersinari lampu flash
+    unsigned long camStartMs = millis();
+    // Buang 1 buffer frame lama agar frame yang diambil 100% tersinari flash
     camera_fb_t *old_fb = esp_camera_fb_get();
     if (old_fb) {
       esp_camera_fb_return(old_fb);
     }
     camera_fb_t *fb = esp_camera_fb_get();
-    
+    unsigned long camMs = millis() - camStartMs;
+
     // Matikan lampu flash segera setelah pemotretan selesai
     setRelay(false);
-    Serial.println("[FLASH] Lampu kilat dimatikan kembali.");
 
     if (!fb) {
       Serial.println("[ERROR] Gagal mengambil frame dari kamera!");
@@ -132,55 +182,54 @@ void loop() {
     }
 
     // -------------------------------------------------------------------------
-    // TAHAP 3: TRANSMISI CITRA VIA HTTP POST KE SERVER LOKAL
+    // TAHAP 3: TRANSMISI CITRA VIA HTTPS/HTTP POST (DENGAN KEEP-ALIVE REUSE)
     // -------------------------------------------------------------------------
     String responseBody = "";
     bool postSuccess = false;
+    unsigned long httpStartMs = millis();
 
     if (WiFi.status() == WL_CONNECTED) {
-      Serial.printf("[HTTP] Mengirim citra (%u byte) ke Server Flask...\n", fb->len);
+      Serial.printf("[HTTP] Mengirim citra (%u byte, jepret %lu ms) ke Server...\n", fb->len, camMs);
       postSuccess = sendImageToServer(fb, responseBody);
     } else {
       Serial.println("[FAIL-SAFE] Wi-Fi terputus! Mengabaikan pengiriman.");
     }
+    unsigned long httpMs = millis() - httpStartMs;
 
-    // Kembalikan buffer frame kamera ke pool memori
+    // Kembalikan buffer frame kamera ke pool memori PSRAM segera
     esp_camera_fb_return(fb);
 
     // -------------------------------------------------------------------------
-    // TAHAP 4: KEPUTUSAN KENDALI LAMPU UTAMA & AUTO-EXTEND (PRD Sub-bab 1.5)
+    // TAHAP 4: KEPUTUSAN KENDALI LAMPU UTAMA & AUTO-EXTEND
     // -------------------------------------------------------------------------
     bool shouldTurnOn = false;
 
     if (postSuccess && responseBody.length() > 0) {
+      Serial.printf("[TIMING] Upload+AI: %lu ms | Total Siklus: %lu ms\n", httpMs, millis() - cycleStartMs);
       Serial.println("[SERVER-RESP] " + responseBody);
       shouldTurnOn = parseLampAction(responseBody);
     } else {
-      // Fail-Safe: Gagal komunikasi atau timeout -> Lampu tetap OFF
       Serial.println("[FAIL-SAFE] Gagal komunikasi / Server tidak merespons. Lampu tetap OFF.");
       shouldTurnOn = false;
     }
 
     if (shouldTurnOn) {
       Serial.println("[ACTION] Target Positif (Manusia / Kendaraan) terverifikasi!");
-      Serial.println("[RELAY] Menyalakan Lampu Utama (Durasi dasar 10 detik)...");
+      Serial.println("[RELAY] Menyalakan Lampu Utama (10 detik + Auto-Extend)...");
       setRelay(true);
 
-      // Hitung durasi nyala dasar 10 detik dengan pengecekan Auto-Extend
       unsigned long startTime = millis();
       unsigned long lastExtendLogMs = 0;
-      unsigned long duration = MAIN_LIGHT_HOLD_MS;
 
-      while (millis() - startTime < duration) {
-        delay(200);
+      while (millis() - startTime < MAIN_LIGHT_HOLD_MS) {
+        delay(100);
 
-        // Mekanisme Auto-Extend:
-        // Jika sensor PIR masih mendeteksi gerakan menjelang durasi habis, perpanjang waktu!
-        if (digitalRead(PIR_PIN) == HIGH) {
-          startTime = millis(); // Reset penghitung waktu mundur
+        // Mekanisme Auto-Extend dengan filter 40ms agar kebal terhadap gangguan listrik
+        if (digitalRead(PIR_PIN) == HIGH && isPirMotionConfirmed(40)) {
+          startTime = millis();
           if (millis() - lastExtendLogMs >= 2000) {
             lastExtendLogMs = millis();
-            Serial.println("[AUTO-EXTEND] PIR masih HIGH! Durasi nyala diperpanjang...");
+            Serial.println("[AUTO-EXTEND] PIR masih aktif! Durasi nyala diperpanjang...");
           }
         }
       }
@@ -188,19 +237,25 @@ void loop() {
       setRelay(false);
       Serial.println("[RELAY] Lampu Utama dimatikan (Area telah sepi).");
     } else {
-      Serial.println("[ACTION] Objek Hewan / Objek Lain / Tidak Terdeteksi. Lampu Utama tetap PADAM.");
+      Serial.println("[ACTION] Hewan / Kosong / Bukan Target. Lampu Utama tetap PADAM.");
       setRelay(false);
     }
 
     // -------------------------------------------------------------------------
-    // TAHAP 5: WAKTU TENANG (COOLDOWN)
+    // TAHAP 5: WAKTU TENANG (COOLDOWN) & WAJIBKAN RE-ARM PIR (TUNGGU LOW)
     // -------------------------------------------------------------------------
-    Serial.printf("[COOLDOWN] Waktu tenang %d ms untuk stabilisasi sensor...\n", COOLDOWN_MS);
+    Serial.printf("[COOLDOWN] Stabilisasi sensor %d ms...\n", COOLDOWN_MS);
     delay(COOLDOWN_MS);
-    Serial.println("[STATUS] Kembali ke Mode Siaga (Idle).");
+    pirArmed = false; // Wajib turun ke LOW dulu sebelum siklus baru (cegah pemicu ganda/kosong)
+    if (digitalRead(PIR_PIN) == LOW) {
+      pirArmed = true;
+      Serial.println("[STATUS] Kembali ke Mode Siaga (Idle).");
+    } else {
+      Serial.println("[PIR] Menunggu sinyal PIR turun ke LOW sebelum siaga lagi...");
+    }
   }
 
-  delay(50); // Polling interval siaga
+  delay(20); // Polling cepat 50 Hz untuk respons deteksi lebih sigap
 }
 
 // ==============================================================================
@@ -214,6 +269,52 @@ void setRelay(bool state) {
   } else {
     digitalWrite(RELAY_PIN, state ? HIGH : LOW);
   }
+}
+
+// Menunggu sinyal PIR tenang setelah booting agar tidak memicu deteksi palsu di awal
+void calibratePIR() {
+  Serial.println("[PIR-CAL] Menstabilkan sensor PIR (tunggu sinyal LOW)...");
+  unsigned long calStart = millis();
+  unsigned long lowStableStart = 0;
+
+  while (millis() - calStart < PIR_WARMUP_MAX_MS) {
+    if (digitalRead(PIR_PIN) == LOW) {
+      if (lowStableStart == 0) {
+        lowStableStart = millis();
+      } else if (millis() - lowStableStart >= 600) {
+        pirArmed = true;
+        Serial.println("[PIR-CAL] Sensor PIR stabil & siap memantau.");
+        return;
+      }
+    } else {
+      lowStableStart = 0;
+    }
+    delay(50);
+  }
+
+  if (digitalRead(PIR_PIN) == HIGH) {
+    pirArmed = false;
+    Serial.println("[PIR-WARN] Pin PIR masih HIGH saat booting! Menunggu sinyal turun ke LOW terlebih dahulu (cek potensiometer/kabel jika terus HIGH).");
+  } else {
+    pirArmed = true;
+    Serial.println("[PIR-CAL] Sensor PIR selesai stabilisasi.");
+  }
+}
+
+// Memastikan sinyal PIR HIGH bukan lonjakan noise sesaat (RF Wi-Fi / EMI Relay)
+bool isPirMotionConfirmed(unsigned long confirmMs) {
+  const int steps = 4;
+  unsigned long stepDelay = max(1UL, confirmMs / steps);
+
+  for (int i = 0; i < steps; i++) {
+    if (digitalRead(PIR_PIN) != HIGH) {
+      return false;
+    }
+    if (i < steps - 1) {
+      delay(stepDelay);
+    }
+  }
+  return true;
 }
 
 // Inisialisasi Hardware Kamera OV2640 dengan frame buffer Octal PSRAM
@@ -240,25 +341,25 @@ bool initCamera() {
   config.xclk_freq_hz = 20000000;
   config.pixel_format = PIXFORMAT_JPEG;
 
-  // Parameter kompresi citra dan pemanfaatan 8MB Octal PSRAM (R8)
+  // Parameter kompresi citra optimal dan pemanfaatan 8MB Octal PSRAM (R8)
   if (psramFound()) {
     Serial.println("[PSRAM] Octal PSRAM 8MB (R8) terdeteksi dan diaktifkan.");
-    config.frame_size   = FRAMESIZE_VGA;        // Resolusi VGA 640x480 (Standar PRD)
-    config.jpeg_quality = 10;                   // Kualitas kompresi tinggi & tajam untuk YOLOv8 (0-63)
-    config.fb_count     = 2;                    // Dual Frame Buffer untuk transmisi cepat
+    config.frame_size   = FRAMESIZE_VGA;         // Resolusi VGA 640x480 (Standar PRD)
+    config.jpeg_quality = JPEG_QUALITY_PSRAM;    // Kompresi cepat (14) untuk unggah HTTPS ngebut
+    config.fb_count     = 2;                     // Dual Frame Buffer untuk DMA streaming non-blocking
     #if defined(CAMERA_FB_IN_PSRAM)
-    config.fb_location  = CAMERA_FB_IN_PSRAM;   // Pastikan alokasi buffer masuk ke 8MB Octal PSRAM
+    config.fb_location  = CAMERA_FB_IN_PSRAM;
     #endif
   } else {
     Serial.println("[WARN] PSRAM tidak terdeteksi! Menggunakan alokasi darurat internal RAM.");
-    Serial.println("[WARN] Pastikan di Arduino IDE: Tools -> PSRAM: 'OPI PSRAM'.");
-    config.frame_size   = FRAMESIZE_QVGA;       // Turunkan ke 320x240 jika PSRAM tidak aktif
-    config.jpeg_quality = 15;
+    Serial.println("[WARN] Di Arduino IDE wajib pilih: Tools -> PSRAM: 'OPI PSRAM'.");
+    config.frame_size   = FRAMESIZE_QVGA;        // 320x240 jika PSRAM tidak aktif
+    config.jpeg_quality = 16;
     config.fb_count     = 1;
   }
-  
+
   #if defined(CAMERA_GRAB_LATEST)
-  config.grab_mode    = CAMERA_GRAB_LATEST;   // Frame terbaru saat flash menyala
+  config.grab_mode    = CAMERA_GRAB_LATEST;
   #endif
 
   esp_err_t err = esp_camera_init(&config);
@@ -275,87 +376,95 @@ String getServerEndpointUrl() {
   return "http://" + String(SERVER_HOST) + ":" + String(SERVER_PORT) + String(SERVER_ENDPOINT);
 }
 
-// Memverifikasi konektivitas HTTPS/HTTP ke web server saat startup
+// Memverifikasi konektivitas & melakukan TLS handshake awal ke web server saat booting
 void checkServerHealth() {
-  String detectUrl = getServerEndpointUrl();
-  String healthUrl = detectUrl;
+  String healthUrl = getServerEndpointUrl();
   healthUrl.replace("/api/detect", "/api/health");
 
-  HTTPClient http;
-  WiFiClientSecure secureClient;
-  WiFiClient regularClient;
+  Serial.println("[HEALTH] Menguji & memanaskan koneksi TLS ke: " + healthUrl);
 
-  Serial.println("[HEALTH] Mengecek koneksi ke web server: " + healthUrl);
+  globalHttp.setReuse(true);
+  globalHttp.setTimeout(HTTP_TIMEOUT_MS);
+  globalHttp.setUserAgent("ESP32-S3-CAM-SmartLamp/1.0");
+  globalHttp.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
 
   if (healthUrl.startsWith("https://")) {
-    secureClient.setInsecure();
-    http.begin(secureClient, healthUrl);
+    globalSecureClient.setInsecure();
+    globalSecureClient.setNoDelay(true);
+    globalHttp.begin(globalSecureClient, healthUrl);
   } else {
-    http.begin(regularClient, healthUrl);
+    globalRegularClient.setNoDelay(true);
+    globalHttp.begin(globalRegularClient, healthUrl);
   }
 
-  http.setReuse(false);
-  http.setTimeout(HTTP_TIMEOUT_MS);
-  http.setUserAgent("ESP32-S3-CAM-SmartLamp/1.0");
-  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-
-  int httpCode = http.GET();
+  int httpCode = globalHttp.GET();
   if (httpCode == HTTP_CODE_OK) {
-    Serial.println("[HEALTH-OK] Web server terhubung & siap menerima citra: " + http.getString());
+    Serial.println("[HEALTH-OK] Web server terhubung: " + globalHttp.getString());
   } else if (httpCode > 0) {
-    Serial.printf("[HEALTH-WARN] Server merespons kode %d: %s\n", httpCode, http.getString().c_str());
+    Serial.printf("[HEALTH-WARN] Server merespons kode %d: %s\n", httpCode, globalHttp.getString().c_str());
   } else {
-    Serial.printf("[HEALTH-ERR] Gagal menghubungi web server: %s\n", http.errorToString(httpCode).c_str());
+    Serial.printf("[HEALTH-ERR] Gagal menghubungi web server: %s\n", globalHttp.errorToString(httpCode).c_str());
   }
-  http.end();
+  globalHttp.end();
 }
 
-// Mengirim raw bytes JPEG via HTTP/HTTPS POST ke Server (Lokal maupun Cloud Hosting)
+// Mengirim raw bytes JPEG via HTTPS/HTTP POST dengan Keep-Alive Reuse + Auto-Retry
 bool sendImageToServer(camera_fb_t *fb, String &responseBody) {
-  HTTPClient http;
   String serverUrl = getServerEndpointUrl();
-
-  Serial.println("[HTTP] Menghubungi endpoint: " + serverUrl);
-
   bool isHttps = serverUrl.startsWith("https://");
-  WiFiClientSecure secureClient;
-  WiFiClient regularClient;
 
-  if (isHttps) {
-    // Terima sertifikat SSL cloud otomatis (cPanel Let's Encrypt / AutoSSL / Cloudflare)
-    secureClient.setInsecure();
-    http.begin(secureClient, serverUrl);
-  } else {
-    http.begin(regularClient, serverUrl);
-  }
+  // Maksimal 2 percobaan:
+  // Percobaan 1 memakai koneksi Keep-Alive yang ada (hemat ~1.5s TLS handshake).
+  // Jika soket Keep-Alive lama sudah ditutup server, percobaan 2 membuka soket baru.
+  for (int attempt = 1; attempt <= 2; attempt++) {
+    bool wasConnected = isHttps ? globalSecureClient.connected() : globalRegularClient.connected();
 
-  // Matikan keep-alive reuse agar soket TLS baru selalu bersih pada tiap pemicu PIR
-  http.setReuse(false);
-  http.setTimeout(HTTP_TIMEOUT_MS);
-  http.setUserAgent("ESP32-S3-CAM-SmartLamp/1.0");
-  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-  http.addHeader("Content-Type", "image/jpeg");
+    globalHttp.setReuse(true);
+    globalHttp.setTimeout(HTTP_TIMEOUT_MS);
+    globalHttp.setUserAgent("ESP32-S3-CAM-SmartLamp/1.0");
+    globalHttp.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
 
-  int httpCode = http.POST(fb->buf, fb->len);
-
-  if (httpCode > 0) {
-    if (httpCode == HTTP_CODE_OK) {
-      responseBody = http.getString();
-      http.end();
-      return true;
+    if (isHttps) {
+      globalSecureClient.setInsecure();
+      globalSecureClient.setNoDelay(true);
+      globalHttp.begin(globalSecureClient, serverUrl);
     } else {
-      Serial.printf("[HTTP] Server merespons dengan kode status %d: %s\n", httpCode, http.getString().c_str());
+      globalRegularClient.setNoDelay(true);
+      globalHttp.begin(globalRegularClient, serverUrl);
     }
-  } else {
-    Serial.printf("[HTTP] Gagal kirim / Timeout: %s\n", http.errorToString(httpCode).c_str());
+
+    globalHttp.addHeader("Content-Type", "image/jpeg");
+    int httpCode = globalHttp.POST(fb->buf, fb->len);
+
+    if (httpCode == HTTP_CODE_OK) {
+      responseBody = globalHttp.getString();
+      globalHttp.end();
+      return true;
+    } else if (httpCode > 0) {
+      Serial.printf("[HTTP] Server merespons kode %d: %s\n", httpCode, globalHttp.getString().c_str());
+      globalHttp.end();
+      return false;
+    } else {
+      Serial.printf("[HTTP] Percobaan %d gagal (%s)", attempt, globalHttp.errorToString(httpCode).c_str());
+      globalHttp.end();
+      if (isHttps) {
+        globalSecureClient.stop();
+      } else {
+        globalRegularClient.stop();
+      }
+      if (attempt == 1 && wasConnected) {
+        Serial.println(" -> Soket lama ditutup server, membuka koneksi baru...");
+      } else {
+        Serial.println(".");
+        return false;
+      }
+    }
   }
 
-  http.end();
   return false;
 }
 
 // Parser JSON ringan tanpa ketergantungan library tambahan
-// Normalisasi spasi/huruf kecil agar tahan terhadap variasi format JSON server
 bool parseLampAction(const String &jsonResponse) {
   String clean = jsonResponse;
   clean.toLowerCase();
@@ -365,4 +474,3 @@ bool parseLampAction(const String &jsonResponse) {
   clean.replace("\t", "");
   return (clean.indexOf("\"lamp_action\":\"on\"") != -1);
 }
-

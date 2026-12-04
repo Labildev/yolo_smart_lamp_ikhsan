@@ -71,7 +71,22 @@ void setup() {
   pinMode(PIR_PIN, INPUT_PULLDOWN);
   Serial.printf("[INFO PIN] Relay: GPIO %d | PIR: GPIO %d\n", RELAY_PIN, PIR_PIN);
 
-  // 2. Hubungkan Wi-Fi terlebih dahulu SEBELUM kamera agar DMA kamera tidak mengganggu proses konek Wi-Fi
+  // 2. Inisialisasi Kamera OV2640 SEBELUM TLS/Wi-Fi agar buffer DMA internal bersih
+  //    dan gunakan CAMERA_GRAB_WHEN_EMPTY + CAMERA_FB_IN_PSRAM (tanpa FB-OVF)
+  if (!initCamera()) {
+    Serial.println("[ERROR] Gagal inisialisasi modul kamera OV2640!");
+    Serial.println("[ERROR] Periksa kabel pita kamera atau pilih PSRAM: 'OPI PSRAM' di Arduino IDE.");
+    while (true) {
+      delay(1000);
+    }
+  }
+  if (psramFound()) {
+    Serial.printf("[OK] Kamera OV2640 aktif (VGA 640x480 di PSRAM, JPEG Quality=%d).\n", JPEG_QUALITY_PSRAM);
+  } else {
+    Serial.println("[OK] Kamera OV2640 aktif (Mode DRAM: QVGA 320x240, JPEG Quality=16).");
+  }
+
+  // 3. Hubungkan Wi-Fi & Panaskan Koneksi TLS HTTPS ke Server Produksi
   Serial.print("[WIFI] Menghubungkan ke: ");
   Serial.println(WIFI_SSID);
   WiFi.mode(WIFI_STA);
@@ -95,20 +110,6 @@ void setup() {
     checkServerHealth();
   } else {
     Serial.println("\n[WIFI-WARN] Belum terhubung ke Wi-Fi. Sistem akan mencoba ulang secara berkala.");
-  }
-
-  // 3. Inisialisasi Modul Kamera OV2640 (setelah Wi-Fi siap untuk mencegah cam_hal: FB-OVF)
-  if (!initCamera()) {
-    Serial.println("[ERROR] Gagal inisialisasi modul kamera OV2640!");
-    Serial.println("[ERROR] Periksa kabel pita kamera atau pilih PSRAM: 'OPI PSRAM' di Arduino IDE.");
-    while (true) {
-      delay(1000);
-    }
-  }
-  if (psramFound()) {
-    Serial.printf("[OK] Kamera OV2640 aktif (VGA 640x480, JPEG Quality=%d).\n", JPEG_QUALITY_PSRAM);
-  } else {
-    Serial.println("[OK] Kamera OV2640 aktif (Mode DRAM: QVGA 320x240, JPEG Quality=16).");
   }
 
   // 4. Stabilisasi Awal Sensor PIR (Mencegah false-trigger sesaat setelah nyala)
@@ -332,7 +333,8 @@ bool isPirMotionConfirmed(unsigned long confirmMs) {
 
 // Inisialisasi Hardware Kamera OV2640 dengan frame buffer Octal PSRAM
 bool initCamera() {
-  camera_config_t config;
+  // Zero-initialize struct agar field fb_location/grab_mode tidak berisi nilai acak dari stack!
+  camera_config_t config = {};
   config.ledc_channel = LEDC_CHANNEL_0;
   config.ledc_timer   = LEDC_TIMER_0;
   config.pin_d0       = Y2_GPIO_NUM;
@@ -353,34 +355,34 @@ bool initCamera() {
   config.pin_reset    = RESET_GPIO_NUM;
   config.pixel_format = PIXFORMAT_JPEG;
 
-  // Gunakan CAMERA_GRAB_WHEN_EMPTY agar DMA berhenti mengisi saat idle (mencegah spam 'cam_hal: FB-OVF')
-  #if defined(CAMERA_GRAB_WHEN_EMPTY)
+  // PENTING: CAMERA_GRAB_WHEN_EMPTY dan CAMERA_FB_IN_PSRAM adalah enum (bukan #define),
+  // sehingga harus di-assign langsung tanpa #if defined(...)!
   config.grab_mode    = CAMERA_GRAB_WHEN_EMPTY;
-  #endif
 
-  // Parameter kompresi citra optimal dan pemanfaatan 8MB Octal PSRAM (R8) atau DRAM darurat
   if (psramFound()) {
     Serial.println("[PSRAM] Octal PSRAM 8MB (R8) terdeteksi dan diaktifkan.");
     config.xclk_freq_hz = 20000000;              // 20 MHz stabil dengan PSRAM
     config.frame_size   = FRAMESIZE_VGA;         // Resolusi VGA 640x480 (Standar PRD)
     config.jpeg_quality = JPEG_QUALITY_PSRAM;    // Kompresi cepat (14) untuk unggah HTTPS ngebut
     config.fb_count     = 2;                     // Dual Frame Buffer di PSRAM
-    #if defined(CAMERA_FB_IN_PSRAM)
-    config.fb_location  = CAMERA_FB_IN_PSRAM;
-    #endif
+    config.fb_location  = CAMERA_FB_IN_PSRAM;    // Paksa alokasi frame buffer ke 8MB Octal PSRAM
   } else {
     Serial.println("[WARN] PSRAM tidak terdeteksi! Menggunakan DRAM internal (QVGA, bebas FB-OVF).");
-    Serial.println("[WARN] Tips: Di Arduino IDE pilih Tools -> PSRAM: 'OPI PSRAM' (atau 'QSPI PSRAM' utk N16R2).");
-    config.xclk_freq_hz = 10000000;              // Turunkan ke 10 MHz agar internal DRAM tidak overflow
+    Serial.println("[WARN] Tips: Di Arduino IDE pilih Tools -> PSRAM: 'OPI PSRAM'.");
+    config.xclk_freq_hz = 10000000;              // 10 MHz agar internal DRAM tidak overflow
     config.frame_size   = FRAMESIZE_QVGA;        // 320x240 aman di internal RAM
     config.jpeg_quality = 16;
     config.fb_count     = 1;
-    #if defined(CAMERA_FB_IN_DRAM)
     config.fb_location  = CAMERA_FB_IN_DRAM;
-    #endif
   }
 
   esp_err_t err = esp_camera_init(&config);
+  if (err != ESP_OK && psramFound() && config.fb_count > 1) {
+    Serial.printf("[CAM-WARN] Init 2 buffer gagal (0x%x), mencoba ulang dengan 1 buffer di PSRAM...\n", err);
+    config.fb_count = 1;
+    err = esp_camera_init(&config);
+  }
+
   return (err == ESP_OK);
 }
 

@@ -377,10 +377,27 @@ bool initCamera() {
   }
 
   esp_err_t err = esp_camera_init(&config);
+
+  // Jika gagal probe sensor (0x105/0x106), beberapa modul OV2640 V2 / kabel fleksibel panjang
+  // tidak stabil di XCLK 20 MHz -> coba ulang otomatis dengan XCLK 10 MHz.
+  if ((err == ESP_ERR_NOT_SUPPORTED || err == ESP_ERR_NOT_FOUND) && config.xclk_freq_hz > 10000000) {
+    Serial.printf("[CAM-WARN] Probe kamera gagal (0x%x) pada XCLK %d Hz, mencoba ulang pada 10 MHz...\n",
+                  err, config.xclk_freq_hz);
+    esp_camera_deinit();
+    config.xclk_freq_hz = 10000000;
+    err = esp_camera_init(&config);
+  }
+
   if (err != ESP_OK && psramFound() && config.fb_count > 1) {
     Serial.printf("[CAM-WARN] Init 2 buffer gagal (0x%x), mencoba ulang dengan 1 buffer di PSRAM...\n", err);
+    esp_camera_deinit();
     config.fb_count = 1;
     err = esp_camera_init(&config);
+  }
+
+  if (err == ESP_ERR_NOT_SUPPORTED) {
+    Serial.println("[CAM-DIAG] Error 0x106 (ESP_ERR_NOT_SUPPORTED): Chip sensor terdeteksi di jalur I2C/SCCB, namun ID/PID-nya bukan OV2640 yang didukung atau pembacaan PID korup.");
+    Serial.println("[CAM-DIAG] Periksa: (1) Posisi/kedalaman kabel fleksibel FPC 24-pin, (2) Apakah modul 'OV2640 V2' memakai chip non-OV2640 atau pinout FPC berbeda.");
   }
 
   return (err == ESP_OK);
